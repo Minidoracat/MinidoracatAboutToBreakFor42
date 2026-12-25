@@ -1,0 +1,6 @@
+name=Minidoracat About To Break for B42
+id=MinidoracatAboutToBreakFor42
+description=[B42]門、窗、牆被殭屍打到快破時，會先裂開、再破洞，一眼就看出哪裡最危險。By Minidoracat
+poster=poster.png
+modversion=42.23.0-0.1.0
+versionMin=42.23.0
