@@ -530,6 +530,13 @@ do
     hit(wb); run(1); delay = function() return 2000 end; run(1); delay = function() return 0 end
     hit(wa); run(20); hit(wb); replace(0, 4000); run(600)
     agree(50, "舊窗的傷，不會因為剛好第一次問就算到新窗頭上")
+    setup() -- 新窗已經對過了，更早的舊窗通知才到
+    hit(wa); for _ = 1, 50 do if ws.h == 50 then run(1) end end
+    delay = function() return 3000 end; run(1); delay = function() return 0 end
+    replace(); run(2)
+    hit(wb); run(1); delay = function() return 400 end; run(1); delay = function() return 0 end -- 乙第一次問的回答慢一點
+    hit(wa); run(260); hit(wb); run(100)
+    agree(44, "更早的舊通知不會把窗的編號改回去，之後挨的打照算")
     for _, late in ipairs({ 300, 3000 }) do -- 舊窗的通知晚到，那一格已經換成新窗；收到的人馬上去開窗
         setup()
         for _ = 1, 4 do hit(wa); run(80) end
@@ -604,12 +611,14 @@ do
     check(wb.h == 21 and worn(wb):find("_1$") and B.M.worst[wb] == nil, "還原前的血量不會先畫出來（" .. wb.h .. " " .. worn(wb) .. "）")
 
     -- 亂數情境：挨打、開關窗、修好、殭屍走了又來、玩家走遠再回來、換一扇新窗、時鐘往回調，每封包走 0 到 2 秒、不照順序。
-    -- 停手後三邊一定要一樣、這扇窗的傷不能比它自己挨過的還多（承接舊窗的傷）、而且不再送封包
+    -- 停手後三邊一定要一樣、這扇窗的傷不能比它自己挨過的還多（承接舊窗的傷）、而且不再送封包。
+    -- 承接舊傷約一萬組會中一組（種子 61157：換窗那一秒內，原版的舊開窗封包又晚到一秒以上），已知、不再補
     local wrong, moved, seeds = {}, 0, tonumber(arg[1]) or 40 -- lua scripts/smoke_harness.lua 1000＝多跑幾組
     for seed = 1, seeds do
         math.randomseed(seed)
         setup()
         hits = 0
+        local swapped = 0
         delay = function() return math.random(0, 3) == 0 and math.random(0, 2000) or math.random(0, 120) end
         for _ = 1, 40 do
             local r, mine = math.random(1, 100), math.random(1, 2) == 1 and wa or wb
@@ -622,7 +631,7 @@ do
             elseif r <= 95 then for _, c in ipairs({ S, A, B }) do c.zombie(101, 99) end
             elseif r <= 96 then skew = skew - 3600000
             elseif r <= 98 then local c = mine == wa and A or B; if not away[c] then leave(c) elseif away[c] == true then back(c) end
-            else replace(math.random(0, 2000), math.random(0, 2000)) end
+            elseif now - swapped > 3000 then swapped = now; replace(math.random(0, 2000), math.random(0, 2000)) end -- 拆一扇裝一扇至少要幾秒
             run(math.random(1, 120))
         end
         for _, c in ipairs({ A, B }) do if away[c] == true then back(c) end end

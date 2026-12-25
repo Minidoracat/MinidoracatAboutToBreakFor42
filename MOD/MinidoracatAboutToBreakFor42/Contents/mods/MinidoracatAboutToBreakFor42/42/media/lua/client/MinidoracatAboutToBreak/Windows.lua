@@ -100,7 +100,7 @@ local function heard(module, command, a)
     local sent = reply and t.sent
     if reply then t.k, t.tries, t.sent = nil, 0, nil elseif t.k then t.tries = 1 end -- 聽得到伺服器了，不必再等那麼久
     if not t.c and not reply or a.q < (t.missed or 0) then -- 第一個回答還沒到；或是比它新的先到過，再問一次
-        t.missed, t.g = math.max(t.missed or 0, a.q), a.g
+        if a.q > (t.missed or 0) then t.missed, t.g = a.q, a.g end
         return
     end
     if t.q and a.q <= t.q then return end
