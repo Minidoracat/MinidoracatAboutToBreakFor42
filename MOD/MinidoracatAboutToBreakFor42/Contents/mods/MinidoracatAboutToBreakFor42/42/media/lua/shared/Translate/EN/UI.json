@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "About To Break",
+  "UI_MinidoracatAboutToBreak_windows": "Windows: show cracks",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Glass cracks at 80%% health and is close to shattering at 40%%.\nIn multiplayer, everyone still shares the same window health when this is off.",
+  "UI_MinidoracatAboutToBreak_doors": "Doors: show damage",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Doors crack at 80%% health and get holes at 40%%.\nIf Visible Door Damage is also installed, this mod draws the doors while this is on.",
+  "UI_MinidoracatAboutToBreak_walls": "Walls and fences: show damage",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Walls and fences you build crack at 80%% health and get holes you can see through at 40%%.",
+  "UI_MinidoracatAboutToBreak_feet": "Walls: also show damage along the bottom",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "When you are indoors, the game lowers the walls facing you.\nThe part that stays visible still shows the damage.",
+  "UI_MinidoracatAboutToBreak_icons": "Small icon on walls you can't see",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "When the game lowers a wall, a small icon marks the walls, doors and windows there that are down to 40%% health."
+}

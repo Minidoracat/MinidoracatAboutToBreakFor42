@@ -1,108 +1,671 @@
 --[[
-煙霧測試骨架：用假的 PZ 全域載入**真正的** MOD Lua，跑行為情境並斷言結果。
+煙霧測試：用假的 PZ 引擎載入**真正的** MOD Lua，跑行為情境並斷言結果。
 
-    lua scripts/smoke_harness.lua        （repo 根目錄執行；標準 Lua 5.x 即可）
+    lua scripts/smoke_harness.lua        （repo 根目錄執行；Lua 5.4）
 
-為什麼需要（兩類 luac -p 抓不到的錯誤，皆為正式服實際事故）：
-- 改函式簽章漏改呼叫點：語法完全合法，要等該路徑真的執行才炸
-  （實例：hotspotKey 兩參數改三參數，刪除成功後的 log 聚合路徑必崩）
-- 邏輯回歸：安全把關（範圍／阻隔／保護規則）被改壞時，「執行到並斷言」是唯一防線
-
-限制（必須誠實面對）：這是標準 Lua，不是遊戲的 Kahlua。
-- 標準 Lua 有 next/xpcall，Kahlua 沒有——本 harness **測不出**誤用，
-  那由 scripts/verify_mod.py 的靜態掃描負責（發版前兩者都要跑）
-- Kahlua 專屬行為（table.sort 遞迴深度、Java instance field 不暴露、rawget 呼叫形式、
-  每個 table 都是 LinkedHashMap 的記憶體成本）只能靠反編譯查證與實機測試
-
-寫情境的原則：
-- 情境要「執行到會炸的路徑」——刪除後的收尾、跨 tick 的第二輪、聚合輸出，都是重災區
-- 安全邊界要有**反面**斷言（範圍外／被阻隔／受保護的對象必須存活），不是只測 happy path
-- 新防線寫完先「植入違規證明它會抓」再信任它——測不出來的測試等於沒有測試
+假引擎只給 MOD 用到、反編譯確認過存在的方法，叫到別的就停。每台電腦（單機、伺服器、客戶端）各有自己的全域表與世界。
+限制：這是標準 Lua，不是遊戲的 Kahlua；誤用 next、xpcall 之類由 scripts/verify_mod.py 掃，畫面與真的同步要實機測。
 ]]
+local ROOT = "MOD/MinidoracatAboutToBreakFor42/Contents/mods/MinidoracatAboutToBreakFor42/42/media/"
+local now = 5000000 -- 起始時間要夠大：遊戲的 getTimestampMs 本來就是大數
+local skew = 0 -- 電腦時間被往回調多少；伺服器的單調時鐘不受影響
 
--- 家族佈局固定，直接填死最省事；scaffold 時由模板替換佔位符
-local MEDIA = "MOD/MinidoracatAboutToBreakFor42/Contents/mods/MinidoracatAboutToBreakFor42/42/media/lua"
-
--- ===== 假的 PZ 全域（依 MOD 實際用到的 API 增補）=====
--- 起始時間要夠大：週期類邏輯常寫成 now - lastAt >= interval 而 lastAt 初值 0，
--- 從 0 起跳會讓第一輪永遠不觸發（遊戲的 getTimestampMs 本來就是大數）
-local nowMs = 5000000
-local logLines = {}
-
-function getTimestampMs() return nowMs end
-function isClient() return false end
-function isServer() return true end
-function writeLog(_, text) logLines[#logLines + 1] = text end
-function getText(key) return key end
-
-local tickHandlers, clientCommandHandlers = {}, {}
-Events = setmetatable({}, {
-    __index = function(_, name)
-        return {
-            Add = function(fn)
-                if name == "OnTick" then tickHandlers[#tickHandlers + 1] = fn
-                elseif name == "OnClientCommand" then clientCommandHandlers[#clientCommandHandlers + 1] = fn end
-            end,
-        }
-    end,
-})
-
--- java 風格清單（size()/get(i)，0-based）——PZ 回傳的容器幾乎都是這個形狀
-local function javaList(items)
-    return {
-        size = function() return #items end,
-        get = function(_, i) return items[i + 1] end,
-        _raw = items,
-    }
-end
-
--- ===== 載入受測程式碼 =====
-local loaded = {}
-function require(name)
-    if loaded[name] then return true end
-    loaded[name] = true
-    for _, dir in ipairs({ "shared", "server", "client" }) do
-        local chunk = loadfile(MEDIA .. "/" .. dir .. "/" .. name .. ".lua")
-        if chunk then chunk() return true end
-    end
-    error("require 找不到: " .. name)
-end
-
--- TODO: require 你的 MOD 模組（shared 先於 server/client）
--- require "MyMod_Core"
--- require "MyMod_Server"
-
--- ===== 測試工具 =====
 local failures = 0
 local function check(ok, label)
-    if ok then print("  PASS  " .. label)
-    else failures = failures + 1; print("  FAIL  " .. label) end
+    if not ok then failures = failures + 1 end
+    print((ok and "  PASS  " or "  FAIL  ") .. label)
 end
 
-local function runTicks(count)
-    for _ = 1, count do
-        for _, fn in ipairs(tickHandlers) do fn() end
+local function class(name, m, parent)
+    return function(o)
+        return setmetatable(o, { __name = name, __index = function(_, k)
+            local v = m[k]
+            if v == nil and parent then v = parent[k] end
+            if v == nil then error("[假引擎] " .. name .. " 沒有 " .. tostring(k), 2) end
+            return v
+        end })
     end
 end
+local List = class("List", { size = function(s) return #s.a end, get = function(s, i)
+    assert(i >= 0 and i < #s.a, "超出範圍 " .. i)
+    return s.a[i + 1]
+end })
+local function f32(v) return (string.unpack("f", string.pack("f", v))) end -- 引擎的血量比例是 float
 
--- ===== 情境 =====
--- TODO: 依 MOD 功能撰寫。範例形狀（來自 Cleaner 的實戰情境，見該 repo scripts/smoke_scanner.lua）：
---   情境一：主流程 happy path（建世界 → 觸發 → 跨 tick 推進 → 斷言結果）
---   情境二：安全邊界反面斷言（範圍外／受保護對象必須存活）
---   情境三：效能不變式（提早退出真的沒碰不該碰的東西——用計數器證明）
---
--- print("情境一：…")
--- check(condition, "描述")
--- nowMs = nowMs + 61000   -- 推進時間跨過掃描間隔／節流窗
--- runTicks(600)
+-- 圖塊屬性：只列情境用到的
+local PROPS = {
+    carpentry_02_81 = { WallN = true }, walls_interior_house_01_1 = { WallN = true, MaterialType = "Plaster" }, walls_interior_house_01_5 = { WallN = true },
+    walls_exterior_wooden_01_25 = { WallN = true }, walls_exterior_wooden_01_33 = { WallN = true, DoorWallN = true }, mod_low_wall_1 = { WallN = true, low = true },
+    fixtures_doors_01_5 = { doorN = true }, fixtures_doors_01_7 = { doorW = true }, mod_door_1 = { doorN = true, Material = "Wood" },
+    mod_garage_1 = { GarageDoor = "2", WallN = true },
+    walls_garage_01_3 = { GarageDoor = "1", WallN = true }, walls_garage_01_4 = { GarageDoor = "2", WallN = true }, walls_garage_01_5 = { GarageDoor = "3", WallN = true },
+}
 
-print("（骨架自檢）")
-check(type(javaList({}).size) == "function", "javaList 形狀正確")
-check(#logLines == 0 and #clientCommandHandlers >= 0, "假全域就緒")
+local function boot(opt)
+    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1 }
+    local env = setmetatable({}, { __index = _G })
+    G.env = env
+    local function fire(n, ...) for _, f in ipairs({ table.unpack(G.events[n] or {}) }) do f(...) end end
+    G.fire = fire
+    env.Events = setmetatable({}, { __index = function(_, n)
+        G.events[n] = G.events[n] or {}
+        return { Add = function(f) table.insert(G.events[n], f) end, Remove = function(f)
+            for i, g in ipairs(G.events[n]) do if g == f then table.remove(G.events[n], i) end end
+        end }
+    end })
+    env.type = function(o) local m = getmetatable(o); return m and m.__name and "userdata" or type(o) end
+    env.next, env.xpcall = false, false -- Kahlua 沒有
+    env.instanceof = function(o, n) return o.class == n end
+    env.getTimestampMs = function() return now + skew end
+    env.GameTime = { getServerTimeMills = function() assert(opt.server, "客戶端對時前是 0"); return now end }
+    env.isServer = function() return opt.server == true end
+    env.isClient = function() return opt.client == true end
+    env.IsoFlagType = setmetatable({}, { __index = function(_, k) return k end })
+    env.IsoDirections, env.UIFont, env.FBORenderChunk = { N = "N" }, { Small = "small" }, { DIRTY_OBJECT_MODIFY = 1 }
+
+    -- ------------------------------------------------------------ 圖塊
+    local Props = class("Props", { has = function(s, k) return s.f[k] ~= nil end, get = function(s, k) return s.f[k] end, set = function(s, k) s.f[k] = true end,
+        Clear = function(s) s.f, s.keys = {}, false end, CreateKeySet = function(s) s.keys = true end })
+    local Tex = class("Texture", { isReady = function(s) return now >= s.at end, getOffsetX = function(s) return s.b[1] end, getOffsetY = function(s) return s.b[2] end,
+        getWidth = function(s) return s.b[3] end, getHeight = function(s) return s.b[4] end })
+    local Model = class("SpriteModel", { set = function(s, o) s.base = o.name; s.run = nil end, setTextureName = function(s, t) s.tex = t end, getRuntimeString = function(s) return "run" end,
+        setRuntimeString = function(s, r) s.run = r end })
+    local Sprite = class("Sprite", {
+        getName = function(s) return s.n end, setName = function(s, n) s.n = n end, getID = function(s) return s.id end, getProperties = function(s) return s.p end,
+        LoadSingleTexture = function() end, AddProperties = function(s, o) for k, v in pairs(o.p.f) do s.p.f[k] = v end end,
+        getTileType = function() return "wall" end, setTileType = function() end, getSnowSprite = function() end, setSnowSprite = function() end,
+        getTextureForCurrentFrame = function(s)
+            local b = s.p.f.doorN and { 68, 44, 50, 178 } or s.p.f.low and { 60, 98, 66, 128 } or { 60, 0, 66, 226 }
+            return Tex{ b = b, at = rawget(s, "at") or 0 }
+        end })
+    local sprites, nextId = {}, 1000
+    function env.getSprite(n)
+        if not sprites[n] then
+            if n:find("^media/") then
+                local f = assert(io.open(ROOT:gsub("media/$", "") .. n, "rb"), "沒有這張圖：" .. n)
+                f:close()
+            end
+            nextId = nextId + 1
+            sprites[n] = Sprite{ n = n, id = nextId, at = n:find("^media/") and now + 40 or 0, p = Props{ keys = true, f = { table.unpack({}) } } }
+            for k, v in pairs(PROPS[n] or {}) do sprites[n].p.f[k] = v end
+        end
+        return sprites[n]
+    end
+    env.IsoSpriteManager = {
+        instance = class("IsoSpriteManager", { getSprite = function(_, n) assert(n:find("^abouttobreak_")); G.borrowed = n; return env.getSprite(n) end })({}),
+        new = function() return class("IsoSpriteManager", { AddSprite = function(s, _, id) s.ids[id] = true end })({ ids = {} }) end }
+    env.IsoSprite = { setSpriteID = function(m, id, s) assert(m ~= env.IsoSpriteManager.instance, "不能動遊戲的編號表"); assert(m.ids[s.id]); s.id = id end }
+    env.TileGeometryManager = { getInstance = function() return class("TileGeometryManager", { getModIDs = function() return List{ a = { "game" } } end, getTileProperty = function() return nil end })({}) end }
+    env.TileDepthTextureManager = { getInstance = function() return class("T", { getTextureFromTileName = function(_, n)
+        assert(n:find("^abouttobreak_hole_%d%d_%d+$"), n)
+        return class("D", { isEmpty = function() return G.nodepth or false end })({})
+    end })({}) end }
+    env.TileDepthTextureAssignmentManager = { getInstance = function() return class("T", { assignTileName = function(_, m, a) assert(m == "game" and a:find("^abouttobreak_")) end, assignDepthTextureToSprite = function(_, _, n) G.depth = n end })({}) end }
+    env.Texture = { getSharedTexture = function(n) local f = assert(io.open(ROOT:gsub("media/$", "") .. n, "rb"), n); f:close() end }
+    env.getScriptManager = function() return class("SM", { getSpriteModel = function(_, n) return Model{ name = n } end })({}) end
+    env.getTexture = function(n) return n end
+
+    -- ------------------------------------------------------------ 世界
+    local Square = class("Square", {
+        getObjects = function(s) return List{ a = s.objs } end, getSpecialObjects = function(s) return List{ a = s.objs } end, getMovingObjects = function(s) return List{ a = s.moving } end,
+        haveFire = function(s) return s.fire end, getPlayerCutawayFlag = function(s) return s.cut end })
+    function G.square(x, y)
+        local k = x .. "," .. y
+        G.squares[k] = G.squares[k] or Square{ x = x, y = y, objs = {}, moving = {}, fire = false, cut = 0 }
+        return G.squares[k]
+    end
+    local Obj = {
+        getX = function(s) return s.sq.x end, getY = function(s) return s.sq.y end, getZ = function() return 0 end, getSquare = function(s) return s.sq end, getNorth = function(s) return s.north end,
+        getSprite = function(s) return s.spr end, setSprite = function(s, v) s.spr = v end, getThumpCondition = function(s) return f32(s.h / s.max) end,
+        getObjectIndex = function(s) for i, o in ipairs(s.sq.objs) do if o == s then return i - 1 end end; return -1 end,
+        getAttachedAnimSprite = function(s) return #s.att > 0 and List{ a = s.att } or nil end, getAttachedAnimSpriteCount = function(s) return #s.att end,
+        addAttachedAnimSprite = function(s, v) table.insert(s.att, class("Inst", { getName = function(i) return i.n end })({ n = v.n })) end, RemoveAttachedAnim = function(s, i) table.remove(s.att, i + 1) end,
+        isAttachedAnimSprite = function(s, v) for _, i in ipairs(s.att) do if i.n == v.n then return true end end; return false end,
+        invalidateRenderChunkLevel = function(s) s.redraws = s.redraws + 1 end, isDoor = function(s) return s.door end,
+        getSpriteModel = function() return Model{ name = "slot" } end,
+        isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h end }
+    function G.put(kind, tile, x, y, more)
+        local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, broken = false }
+        for k, v in pairs(more or {}) do o[k] = v end
+        o = class(kind, Obj)(o)
+        table.insert(o.sq.objs, o)
+        if kind == "IsoWindow" then table.insert(G.windows, o) end
+        return o
+    end
+    function G.remove(o)
+        table.remove(o.sq.objs, o:getObjectIndex() + 1)
+        for i, w in ipairs(G.windows) do if w == o then table.remove(G.windows, i) end end
+        o.sq = G.square(9000, 9000) -- 離場後那一格會被引擎回收、換成別的座標（IsoGridSquare.java:1040-1111、4228）
+    end
+    function G.zombie(x, y)
+        local z = class("IsoZombie", { setAlphaAndTarget = function(s, i, a) s.alpha[i] = a end, isDead = function(s) return s.dead end })({ class = "IsoZombie", alpha = {}, dead = false })
+        table.insert(G.square(x, y).moving, z)
+        return z
+    end
+    env.IsoObject = { new = function(_, _, slot) assert(slot:find("^abouttobreak_door_0%d_%d+$"), slot); return Obj and class("IsoObject", Obj)({ class = "IsoObject", slot = slot }) end }
+    local function mate(o, d) for _, q in ipairs(G.square(o.sq.x + d, o.sq.y).objs) do if q.spr.p.f.GarageDoor then return q end end end
+    env.IsoDoor = { getDoubleDoorIndex = function(o) return tonumber(o.spr.p.f.DoubleDoor or -1) end, getDoubleDoorObject = function(o, i) return o.mates and o.mates[i] end,
+        getGarageDoorPrev = function(o) return mate(o, -1) end, getGarageDoorNext = function(o) return mate(o, 1) end }
+    local cell = class("Cell", { getGridSquare = function(_, x, y, z) return z == 0 and G.squares[math.tointeger(x) .. "," .. math.tointeger(y)] or nil end, getWindowList = function() return List{ a = G.windows } end })({})
+    env.getCell = function() return cell end
+    local Player = class("Player", { getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function() return 0 end, getOnlineID = function(s) return s.id end })
+    G.me = {}
+    for i = 0, G.players - 1 do G.me[i] = Player{ x = G.x + 0.5, y = G.y + 0.5, id = (opt.id or 0) + i } end
+    env.getNumActivePlayers = function() return G.players end
+    env.getSpecificPlayer = function(i) return G.me[i] end
+
+    -- ------------------------------------------------------------ 選項頁、小圖示、連線
+    env.PZAPI = { ModOptions = { create = function(_, id)
+        G.options = { id = id, boxes = {}, addTickBox = function(s, k, name, v, tip) assert(name and tip); local b = { id = k, v = v, getValue = function(b) return b.v end }; s.boxes[k] = b; return b end }
+        return G.options
+    end } }
+    env.ISUIElement = { derive = function(_, _) local c = {}; c.__index = c
+        function c:new() return setmetatable({}, c) end
+        function c:initialise() end
+        function c:addToUIManager() G.ui = G.ui or {}; table.insert(G.ui, self) end
+        function c:setFollowGameWorld() end
+        function c:setRenderThisPlayerOnly(i) self.only = i end
+        function c:backMost() end
+        function c:drawTextureScaled(t, x, y, w) table.insert(G.draws, { t = t, x = x, y = y, w = w }) end
+        return c
+    end }
+    env.getTextManager = function() return class("TM", { getFontHeight = function() return 16 end })({}) end
+    env.getCore = function() return class("Core", { getZoom = function() return G.zoom end, getOptionTextureCompression = function() return false end })({}) end
+    env.isoToScreenX = function(i, x, y) return 1000 * i + 64 * (x - y) end
+    env.isoToScreenY = function(_, x, y) return 32 * (x + y) end
+    env.getPlayerScreenLeft = function(i) return 1000 * i end
+    env.getPlayerScreenTop = function() return 0 end
+    env.sendClientCommand = function(p, m, c, a) assert(type(p) == "table" and p.id); table.insert(G.sent, { m, c, a, p }) end
+    env.getOnlinePlayers = function() return List{ a = opt.online or {} } end
+    env.sendServerCommand = function(p, m, c, a) table.insert(G.sent, { m, c, a, p }) end
+
+    local loaded = {}
+    function env.require(n)
+        if loaded[n] or n:find("^ISUI/") then return true end
+        loaded[n] = true
+        for _, dir in ipairs({ "shared", opt.server and "server" or "client" }) do
+            local f = loadfile(ROOT .. "lua/" .. dir .. "/" .. n .. ".lua", "t", env)
+            if f then f(); return true end
+        end
+        error("require 找不到：" .. n)
+    end
+    for _, n in ipairs(opt.server and { "WindowServer" } or { "Options", "Art", "Damage", "Windows", "Icons" }) do env.require("MinidoracatAboutToBreak/" .. n) end
+    function G.ticks(n, still) for _ = 1, n or 1 do now = now + (still and 0 or 16); fire("OnTick") end end
+    function G.start() fire("OnGameStart"); G.ticks(1) end
+    function G.set(k, v) G.options.boxes[k].v = v; G.options.apply() end
+    G.M = env.MinidoracatAboutToBreak
+    return G
+end
+
+-- 物件上我們的疊圖，照名字排好；others＝別人的
+local function worn(o)
+    local ours, others = {}, 0
+    for _, s in ipairs(o.att) do
+        local k = s.n:match("^AboutToBreak/(.*)$")
+        if k then ours[#ours + 1] = k else others = others + 1 end
+    end
+    table.sort(ours)
+    return table.concat(ours, " "), others
+end
+
+print("牆：分段、真的洞、牆腳、修好、上漆、著火、疊圖被清掉")
+do
+    local G = boot({})
+    local w = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 101, 100)
+    local orig, id = w.spr, w.spr.id
+    G.start()
+    local at = {}
+    for _, h in ipairs({ 81, 80, 41, 40, 39 }) do w.h = h; G.ticks(40); at[h] = worn(w) end
+    check(at[81] == "" and at[80] == "walls_exterior_wooden_01_25_1 walls_exterior_wooden_01_25_f1", "81% 完好、剛好 80% 裂開並有牆腳")
+    check(at[41] == at[80] and at[40]:find("_h%d$") and at[40]:find("_f2") and at[39] == at[40], "41% 還是裂開、剛好 40% 破洞")
+    check(w.spr ~= orig and w.spr.id == id and w.spr.n == orig.n and w.spr.p.keys and w.spr.p.f.WallN, "破洞的牆借了圖塊，但編號、名字、屬性和原本一樣（存檔不變）")
+    check(G.borrowed:find("^abouttobreak_wall_01_"), "可建造的牆用固定配好的格子")
+    G.set("feet", false)
+    check(not worn(w):find("_f2"), "關掉牆腳立刻不見、洞還在")
+    G.set("feet", true)
+    w.att = {}; G.ticks(40)
+    check(worn(w) == at[40], "引擎把疊圖清掉後會補回來")
+    table.insert(w.att, G.env.getSprite("other_mod_sign_1")); G.ticks(40)
+    local _, others = worn(w)
+    check(worn(w) == at[40] and others == 1, "別人的疊圖不碰，也不會重掛我們的")
+    w.h, w.att = 60, {}; G.set("feet", false); G.ticks(40)
+    w.att[1].n = "other_mod_mirror_1"; G.ticks(40) -- 引擎把同一個疊圖實例回收給別人的圖用
+    check(worn(w) == "walls_exterior_wooden_01_25_1" and select(2, worn(w)) == 1, "疊圖被換成別人的、張數剛好一樣，也會補回來")
+    w.h = 40; w.att = { G.env.getSprite("other_mod_sign_1") }; G.set("feet", true); G.ticks(40)
+    w.sq.fire = true; G.ticks(40)
+    check(w.spr == orig and worn(w) == "walls_exterior_wooden_01_25_2 walls_exterior_wooden_01_25_f2", "著火時換回原本的牆、改用塗黑的")
+    w.sq.fire = false; G.ticks(40)
+    w.spr = G.env.getSprite("walls_interior_house_01_5"); G.ticks(40) -- 上漆
+    check(w.spr.n == "walls_interior_house_01_5" and worn(w):find("std_wall_plaster_N_h%d"), "上漆後照新的牆面破，不會換回舊的")
+    w.h = 100; G.ticks(40)
+    check(w.spr == G.env.getSprite("walls_interior_house_01_5") and select(2, worn(w)) == 1 and worn(w) == "", "修好就乾淨，別人的疊圖還在")
+    w.h = 10; G.ticks(40); G.set("walls", false)
+    check(w.spr == G.env.getSprite("walls_interior_house_01_5") and worn(w) == "", "關掉牆的選項立刻還原")
+end
+
+print("不支援的、圖沒載完、洞後的殭屍、借的格子用完")
+do
+    local G = boot({ players = 2 })
+    local frame = G.put("IsoThumpable", "walls_exterior_wooden_01_33", 101, 100, { h = 10 })
+    local low = G.put("IsoThumpable", "mod_low_wall_1", 102, 100, { h = 10 })
+    local w = G.put("IsoThumpable", "carpentry_02_81", 103, 100, { h = 10 })
+    G.start(); G.ticks(1)
+    check(worn(frame) == "" and worn(low) == "", "門框與 MOD 的矮牆不畫")
+    G.ticks(40)
+    check(w.redraws == 2 and worn(w) ~= "", "兩張疊圖各自載完後叫引擎重畫一次")
+    local z, far = G.zombie(103, 99), G.zombie(103, 97)
+    G.ticks(10)
+    check(z.alpha[0] == 1 and z.alpha[1] == 1 and next(far.alpha) == nil, "貼著破牆的殭屍對兩位分割畫面玩家都看得到，遠的不動")
+    w.sq.fire = true; G.ticks(40); z.alpha = {}; G.ticks(10)
+    check(next(z.alpha) == nil, "塗黑的洞不透視")
+    G.nodepth = true
+    local b = G.put("IsoThumpable", "walls_interior_house_01_1", 104, 100, { h = 10 })
+    G.ticks(60)
+    check(worn(b) == "std_wall_plaster_N_2 std_wall_plaster_N_f2" and b.spr.n == "walls_interior_house_01_1", "挖不了洞就塗黑（單機新放的牆靠巡邏登記）")
+    local many = {}
+    G.nodepth = false
+    for i = 1, 300 do
+        local n = "mod_wall_" .. i
+        PROPS[n] = { WallN = true, Material = "Brick" }
+        many[i] = G.put("IsoThumpable", n, 101, 101, { h = 10 })
+        G.fire("OnObjectAdded", many[i])
+    end
+    G.ticks(60)
+    local real = 0
+    for _, o in ipairs(many) do if worn(o):find("std_wall_brick_N_h") then real = real + 1 elseif not worn(o):find("std_wall_brick_N_2") then real = -999 end end
+    check(real == 256, "別的 MOD 的牆借滿 256 格以後塗黑，不會搶用中的格子")
+    G.remove(b); G.ticks(10)
+    check(G.M.worst[b] == nil, "拆掉就不再記著")
+end
+
+print("門：借圖塊換貼圖、開關、MOD 的門、車庫門、和 Visible Door Damage 同裝")
+do
+    local G = boot({})
+    local log = {}
+    G.env.DDV01 = { Visual = { enabled = true, setEnabled = function(v) G.env.DDV01.Visual.enabled = v; log[#log + 1] = v end } }
+    local d = G.put("IsoDoor", "fixtures_doors_01_5", 101, 100, { h = 50 })
+    local shut, opened = d.spr, G.env.getSprite("fixtures_doors_01_7")
+    local modded = G.put("IsoDoor", "mod_door_1", 102, 100, { h = 50 })
+    local g = {}
+    for i = 1, 3 do g[i] = G.put("IsoDoor", "walls_garage_01_" .. 2 + i, 104 + i, 100) end
+    g[3].h = 30
+    for _, sq in pairs(G.squares) do G.fire("LoadGridsquare", sq) end
+    G.fire("OnTick")
+    check(d.spr == shut and #log == 0, "載入地圖時只登記，選項讀進來之前不畫")
+    G.start(); G.ticks(1)
+    check(d.spr ~= shut and d.spr.id == shut.id and d.spr.n == shut.n and worn(d) == "", "3D 門換成借來的圖塊、不疊圖，存檔編號不變")
+    check(G.borrowed and worn(modded):find("^std_leaf_wood_N_1$") and modded.spr.n == "mod_door_1", "MOD 的門改用平面圖疊破損")
+    check(worn(g[1]):find("_2$") and worn(g[2]):find("_2$"), "車庫門一格快破、整排一起")
+    local mg = G.put("IsoDoor", "mod_garage_1", 110, 100, { h = 10 })
+    G.fire("OnObjectAdded", mg); G.ticks(20)
+    check(worn(mg) == "std_wall_plaster_N_2" and mg.spr == G.env.getSprite("mod_garage_1"), "MOD 的車庫門只塗黑，不當成牆去挖洞")
+    d.spr = opened; G.ticks(1)
+    check(d.spr ~= opened and d.spr.n == opened.n, "開門後下一個 tick 就換成打開的破損樣子")
+    d.spr = shut; G.ticks(1); d.h = 100; G.ticks(5)
+    check(d.spr == shut, "修好換回原本的門")
+    check(#log == 1 and log[1] == false, "門由我們畫時請 VDD 停手一次")
+    d.h = 50; G.ticks(5); G.set("doors", false)
+    check(d.spr == shut and #log == 2 and log[2] == true, "關掉門的選項：先還原、再還給 VDD")
+    G.env.DDV01.Visual.enabled = false; G.set("doors", true); G.set("doors", false)
+    check(log[#log] == false, "玩家原本就關著 VDD 的話，不會替他打開")
+end
+
+print("窗：裂痕、破掉、關掉選項；小圖示")
+do
+    local G = boot({ players = 2 })
+    local w = G.put("IsoWindow", "fixtures_windows_01_1", 101, 100, { h = 40, max = 50 })
+    G.options.apply() -- 主選單按套用：還沒有世界，不能出錯
+    G.start(); G.ticks(10)
+    check(worn(w) == "glass_fixtures_windows_01_1_1", "50 血的窗剩 40 裂開")
+    w.h = 20; G.ticks(10)
+    check(worn(w) == "glass_fixtures_windows_01_1_2" and #G.ui == 2 and G.ui[2].only == 1, "剩 20 快破；兩位玩家各有自己的圖示層")
+    for _, o in ipairs(G.ui) do o:render() end
+    check(#G.draws == 0, "牆沒被切低就沒有圖示")
+    w.sq.cut = 2; G.ticks(10); G.ui[1]:render()
+    check(#G.draws == 0, "切低的是另一面也沒有")
+    w.sq.cut = 3; G.ticks(10); G.ui[1]:render(); G.ui[2]:render()
+    check(#G.draws == 2 and G.draws[1].x == G.draws[2].x, "北面被切低就有，分割畫面兩邊各自的座標正確")
+    G.players = 1; G.ticks(10); G.draws = {}; G.ui[1]:render(); G.ui[2]:render()
+    check(#G.draws == 1, "第二位玩家離開，他那邊的圖示不會留著")
+    G.players = 2; G.set("icons", false); G.ticks(10); G.draws = {}; G.ui[1]:render()
+    check(#G.draws == 0, "關掉小圖示就沒有")
+    G.set("windows", false); G.ticks(10)
+    check(worn(w) == "" and G.M.worst[w] == nil, "關掉窗的選項還原")
+    G.set("windows", true); G.ticks(10); w.broken, w.att = true, {}; G.ticks(10)
+    check(worn(w) == "" and G.M.worst[w] == nil, "破掉的窗不畫、不標")
+    local v = G.put("IsoWindow", "fixtures_windows_01_1", 102, 100, { h = 10, max = 50 })
+    G.ticks(10)
+    local marked = G.M.worst[v] ~= nil
+    G.remove(v); G.ticks(700)
+    check(marked and G.M.worst[v] == nil, "小圖示關著，走遠或拆掉的窗也不會一直記著")
+end
+
+print("多人窗戶共用血量")
+do
+    local TILE = "fixtures_windows_01_1"
+    local S, A, B, ws, wa, wb, there, epoch, away
+    local wire, count, gap, last, delay -- 在路上的封包；delay()＝這封要走多久（毫秒）
+    local function window(c, hp) return c.put("IsoWindow", TILE, 101, 100, { h = hp or 50, max = 50, epoch = epoch }) end
+    local function setup(noZombie)
+        skew, wire, count, gap, last, delay, epoch, away = 0, {}, 0, math.huge, {}, function() return 0 end, 1, {}
+        A, B = boot({ client = true, id = 1 }), boot({ client = true, id = 5, players = 2 })
+        -- 伺服器上的玩家是另一份物件，位置跟著客戶端走，除非 stuck
+        there = {}
+        for i, p in ipairs({ A.me[0], B.me[0], B.me[1] }) do there[i] = setmetatable({ x = p.x, y = p.y, id = p.id, own = p, stuck = false }, getmetatable(p)) end
+        S = boot({ server = true, online = { there[1], there[2], there[3] } })
+        ws, wa, wb = window(S), window(A), window(B)
+        if not noZombie then for _, c in ipairs({ S, A, B }) do c.zombie(101, 99) end end
+        A.start(); B.start()
+    end
+    local function calm() for _, c in ipairs({ S, A, B }) do c.square(101, 99).moving = {} end end
+    local function send(f) wire[#wire + 1] = { at = now + delay(), f = f } end
+    local function online(p) for _, q in ipairs(there) do if q.own == p then return q end end end
+    -- 封包都會到，但各走各的時間，不照順序
+    local function net()
+        for _, q in ipairs(there) do if not q.stuck then q.x, q.y = q.own.x, q.own.y end end
+        for _, c in ipairs({ A, B }) do
+            for _, m in ipairs(c.sent) do
+                if m[2] == "window" then
+                    count = count + 1
+                    if m[3].h then
+                        if last[c] then gap = math.min(gap, now - last[c]) end
+                        last[c] = now
+                    end
+                end
+                send(function() S.fire("OnClientCommand", m[1], m[2], online(m[4]), m[3]) end)
+            end
+            c.sent = {}
+        end
+        for _, m in ipairs(S.sent) do send(function() (m[4].id == 1 and A or B).fire("OnServerCommand", m[1], m[2], m[3]) end) end
+        S.sent = {}
+        local todo = wire
+        wire = {}
+        for _, m in ipairs(todo) do if m.at <= now then m.f() else wire[#wire + 1] = m end end
+    end
+    local function run(n) for _ = 1, n do now = now + 16; A.ticks(1, true); B.ticks(1, true); S.ticks(1, true); net() end end
+    local hits = 0 -- 伺服器換上這扇窗之後總共打了幾下，兩台分開算
+    local function hit(w) w.h = w.h - 3; hits = hits + 1 end
+    -- 原版開關窗、修理：把那台的血量整個送上來，伺服器採用、轉給別台（IsoWindow.java:765-788）。換過窗的就不算
+    local function vanilla(from)
+        local v, e = from.h, from.epoch
+        send(function()
+            if ws.epoch ~= e then return end
+            ws.h = v
+            send(function() local o = from == wa and wb or wa; if o.epoch == e then o.h = v end end)
+        end)
+    end
+    -- 拆掉、裝上新窗：伺服器先換，兩台各自晚一點才收到（和我們的封包不保證誰先到）
+    local function replace(da, db)
+        epoch, hits = epoch + 1, 0
+        S.remove(ws); ws = window(S)
+        local e = epoch
+        wire[#wire + 1] = { at = now + (da or 0), f = function() if e == epoch and not away[A] then A.remove(wa); wa = window(A) end end }
+        wire[#wire + 1] = { at = now + (db or 0), f = function() if e == epoch and not away[B] then B.remove(wb); wb = window(B) end end }
+    end
+    -- 整台走遠（那扇窗從這台卸載）、再回來（從伺服器拿到那一刻的血量，晚一點才載入好）
+    local function leave(c)
+        away[c] = true
+        for _, p in pairs(c.me) do p.x = 900 end
+        c.remove(c == A and wa or wb)
+    end
+    local function back(c)
+        local h, e = ws.h, epoch
+        for _, p in pairs(c.me) do p.x = 101 end
+        away[c] = "loading"
+        wire[#wire + 1] = { at = now + math.random(0, 500), f = function()
+            away[c] = nil
+            local w = window(c, e == epoch and h or ws.h)
+            if c == A then wa = w else wb = w end
+        end }
+    end
+    local function same(v) return wa.h == ws.h and wb.h == ws.h and (not v or ws.h == v), "（" .. wa.h .. "/" .. wb.h .. "/" .. ws.h .. "）" end
+    local function agree(v, text) local ok, s = same(v); check(ok, text .. s) end
+    local function quiet(text) local n = count; run(400); check(count == n, text .. "（又送了 " .. count - n .. " 封）") end
+
+    setup()
+    for _ = 1, 8 do hit(wa); hit(wb); run(24) end -- 同一隻殭屍，兩台各扣一次
+    run(100)
+    agree(26, "兩台同時扣同一下只算一次，三邊一致")
+    check(gap >= 1000, "每扇窗每秒最多回報一次（共 " .. count .. " 封，最近的兩封回報隔 " .. gap .. " 毫秒）")
+    setup()
+    for _ = 1, 4 do hit(wb); run(90) end -- 只有一台在扣，而且那台有兩位分割畫面玩家
+    run(100)
+    agree(38, "只有一台扣血也算數，分割畫面不會把自己的回報當成別台的")
+    run(200)
+    for _ = 1, 4 do hit(wa); run(90) end
+    run(100)
+    agree(26, "原本那台停了，換一台接手")
+    setup(true)
+    hit(wa); run(200)
+    agree(50, "伺服器上旁邊沒有殭屍就不收，並把回報的人改回來")
+    setup()
+    hit(wa); calm(); run(200)
+    agree(50, "只有一台打到一下、殭屍馬上不見：退回大家的值，不會只有那台有傷")
+    setup()
+    run(20); hit(wa); run(1000)
+    agree(47, "只被打一下就停手，大家也都知道")
+    wa.h = 50; run(300)
+    agree(47, "隔很久之後，晚到的原版封包只把一台改回滿血，也會再對一次")
+    quiet("對完就安靜")
+    setup() -- 一秒內又打一下，補報前最後一隻殭屍被打死，伺服器的電腦時間還被往回調
+    hit(wa); run(5); hit(wa); run(20); calm(); skew = -3600000; run(300)
+    agree(44, "殭屍剛死、電腦時間往回調，最後那一下還是算數")
+
+    setup() -- 第一個回答還在路上，比它新的通知先到
+    hit(wb); run(1); delay = function() return 2000 end; run(1); delay = function() return 0 end
+    wb.h = 50; hit(wa); run(300)
+    agree(47, "先聽到新的、後聽到舊的回答，不會停在舊的")
+
+    setup() -- 來回要 1.3 秒，等回答時又挨兩下
+    hit(wa); run(200)
+    delay = function() return 650 end
+    local low, up = 99, false
+    for i = 1, 400 do
+        if i == 1 or i == 60 or i == 75 then hit(wa) end
+        run(1)
+        if wa.h > low then up = true end
+        low = math.min(low, wa.h)
+    end
+    delay = function() return 0 end; run(200)
+    check(not up, "等回答的時候又挨打，血量不會先回升再掉")
+    agree(38, "等回答時挨的那幾下都算數")
+
+    setup()
+    local function report(who, a) S.fire("OnClientCommand", S.M.MODULE, "window", who, a) end
+    local function number(x, n) S.sent = {}; report(there[1], { x = x, y = 100, z = 0, n = n, k = 1 }); local g = S.sent[1][3].g; S.sent = {}; return g end
+    local ok = { x = 101, y = 100, z = 0, n = true, k = 1, h = 5, c = 50, g = number(101, true) }
+    local function but(t) local a = {}; for k, v in pairs(ok) do a[k] = v end; for k, v in pairs(t) do a[k] = v ~= "nil" and v or nil end; return a end
+    local bad = { but{ h = 0 }, but{ h = -5 }, but{ h = 12.5 }, but{ h = 0 / 0 }, but{ h = "1" }, but{ x = math.huge }, but{ x = "nil" }, but{ n = false }, but{ x = 901 }, but{ k = "nil" }, but{ k = "a" } }
+    local west = S.put("IsoWindow", TILE, 102, 100, { h = 50, max = 50, north = false }) -- 朝西的窗：方向漏填、填錯都不能當成朝西
+    for _, n in ipairs({ "nil", "false", 0 }) do bad[#bad + 1] = but{ x = 102, n = n } end
+    for _, a in ipairs(bad) do report(there[1], a) end
+    report(there[1], nil)
+    S.fire("OnClientCommand", "OtherMod", "window", there[1], ok)
+    check(ws.h == 50 and west.h == 50 and #S.sent == 0, "亂填的回報一律不理")
+    for _, k in ipairs({ 99999, 100000, 2000000 }) do report(there[1], but{ h = "nil", k = k }) end
+    check(#S.sent == 3 and S.sent[3][3].k == 2000000, "玩很久、問過幾十萬次也照樣回答")
+    local w2 = { x = 102, y = 100, z = 0, k = 1, h = 40, c = 50, g = number(102, false) }
+    w2.n = false
+    report(there[1], w2)
+    check(west.h == 40, "朝西的窗正確回報就收")
+    report(there[1], but{ h = 30, c = 47 }); report(there[1], but{ h = 30, c = "nil" }); report(there[1], but{ h = 30, g = "nil" }); report(there[1], but{ h = 30, g = 99 })
+    check(ws.h == 50, "他以為原本是多少、幾號窗，有一樣不符就不收")
+    report(there[1], but{ h = 30 })
+    S.sent = {}
+    report(there[2], but{ h = 10, c = 30 })
+    check(ws.h == 30 and #S.sent == 1 and S.sent[1][4] == there[2] and S.sent[1][3].h == 30, "三秒內只聽一台，另一台收到現在的值")
+    S.sent = {}
+    report(there[1], but{ h = 45, c = 30 })
+    check(ws.h == 30 and #S.sent == 1, "不能把窗補回去")
+    S.sent = {}
+    for _ = 1, 3 do S.fire("OnClientCommand", S.M.MODULE, "hello", there[1], {}) end
+    check(#S.sent == 2, "進場問一次就答一次（兩扇），重複問不理")
+    ws.broken = true
+    report(there[1], but{ h = 5, c = 30 })
+    check(ws.h == 30, "破掉的窗不理")
+
+    setup()
+    hit(wa); run(20); hit(wa); wb.h = 0; run(100)
+    check(wb.h == 0 and ws.h == 44, "破窗前那一刻的 0 血不碰，別台的通知也不會把它補回來")
+    local fine, s = true, nil
+    for i = 1, 4 do
+        setup(); hit(wa); run(80 + 5 * i)
+        ws.h, wb.h = 50, 50; run(1); ws.h = 47; run(100) -- 原版先送到修好的、又送到舊的，中間剛好有人問
+        fine, s = same(47)
+        if not fine then break end
+    end
+    check(fine, "原版把值換過去又換回來，中間來問的人不會停在那個值" .. s)
+
+    setup() -- 進場滿五秒的補問，剛好和一筆回報、又挨的一下碰在一起
+    hit(wa); run(280); delay = function() return 600 end
+    hit(wa); run(20); hit(wa); run(300); delay = function() return 0 end; run(200)
+    agree(41, "進場補問不會把剛挨的那一下蓋掉")
+    setup() -- 乙開窗的封包還在往甲的路上，殭屍死了、窗修好了
+    hit(wa); run(20); vanilla(wb); delay = function() return 1500 end; run(1); delay = function() return 0 end
+    calm(); wa.h, wb.h, ws.h = 50, 50, 50; run(400)
+    agree(50, "修好之後才到的舊血量，不會被當成新的傷")
+
+    -- 換新窗
+    setup() -- 乙第一次問的回答還沒到，只聽過通知；這時伺服器換了新窗，乙手上還是舊的
+    hit(wb); run(1); delay = function() return 2000 end; run(1); delay = function() return 0 end
+    hit(wa); run(20); hit(wb); replace(0, 4000); run(600)
+    agree(50, "舊窗的傷，不會因為剛好第一次問就算到新窗頭上")
+    for _, late in ipairs({ 300, 3000 }) do -- 舊窗的通知晚到，那一格已經換成新窗；收到的人馬上去開窗
+        setup()
+        for _ = 1, 4 do hit(wa); run(80) end
+        hit(wa); run(1); delay = function() return late end; run(1); delay = function() return 0 end -- 伺服器收下了，通知還在路上
+        check(ws.h == 35, "（舊窗剩 35）")
+        replace(); calm()
+        for _ = 1, 260 do run(1); vanilla(wb) end
+        run(200)
+        agree(50, "原地換一扇新窗，晚 " .. late .. " 毫秒到的舊通知不會寫進新窗，馬上去開窗也不會傳開")
+    end
+    check(worn(wa) == "" and worn(wb) == "", "新窗也沒有裂痕")
+    setup() -- 舊窗的回報還在路上，伺服器先換了新窗，殭屍還在旁邊
+    for _ = 1, 4 do hit(wa); run(80) end
+    delay = function() return 1500 end
+    hit(wa); run(20); replace(); run(200); delay = function() return 0 end; run(200)
+    agree(50, "晚到的舊窗回報，不會算在新窗頭上")
+    setup() -- 新窗先挨打、通知先到，舊窗還沒從 B 那邊拆掉
+    wb.broken = true; wa.broken = true; ws.broken = true; run(80)
+    replace(0, 2500); run(10); hit(wa); run(400)
+    agree(47, "通知比拆裝先到，換好之後會補上")
+    setup() -- 同上，但 B 早就在看舊窗：通知寫進了舊窗，換上的是滿血的新窗
+    hit(wb); run(400); replace(0, 2500); run(10); hit(wa); run(400)
+    agree(47, "通知寫進還沒拆掉的舊窗，換好之後也會補上")
+
+    -- 晚進場：地圖下載完之後、進場之前挨的打，沒有人通知他
+    setup()
+    local everyone = { there[2], there[3] }
+    there[2], there[3] = nil, nil
+    S.env.getOnlinePlayers = function() return { size = function() return 1 end, get = function() return there[1] end } end
+    B.ticks(1, true); B.sent = {}
+    hit(wa); run(80)
+    check(wb.h == 50 and ws.h == 47, "（還沒進場的人這時候看不到）")
+    there[2], there[3] = everyone[1], everyone[2]
+    S.env.getOnlinePlayers = function() return { size = function() return 3 end, get = function(_, i) return there[i + 1] end } end
+    run(400)
+    agree(47, "進場後會補到")
+    setup() -- 人在附近，那一格還沒載入就收到通知
+    run(400) -- 早就問過「最近變過哪些」
+    B.remove(wb); hit(wa); run(200); wb = window(B); run(100)
+    agree(47, "那一格載入後會補上")
+    setup() -- 原版的開窗封包比我們的先到，那一格還沒載入的人沒收到
+    run(400)
+    B.remove(wb); hit(wa); ws.h = 47; run(200); wb = window(B); run(200)
+    agree(47, "伺服器第一次聽說時已經有傷，也會告訴大家")
+
+    -- 分割畫面
+    setup() -- 窗在第二位玩家旁邊，第一位很遠
+    B.me[0].x = 900; run(5)
+    hit(wb); run(300)
+    agree(47, "第一位玩家不在旁邊，由近的那位回報")
+    B.me[0].x = 101; hit(wb); run(5); B.me[1].x, B.me[0].x = 900, 900; B.me[1].x = 101; hit(wb); run(400)
+    check((same()), "同一台換另一位玩家回報，也不會各走各的")
+    setup() -- 伺服器以為第一位玩家已經走遠，不回答；之後他真的走遠，第二位還在
+    hit(wa); run(300); there[2].stuck, there[2].x = true, 900
+    hit(wb); run(250); B.me[0].x = 900; run(800)
+    check((same()), "沒人回答就換近的人再問")
+    setup()
+    for i = 2, 3 do there[i].stuck, there[i].x = true, 900 end
+    hit(wb); run(1200)
+    local n0 = count
+    run(8000)
+    check(count - n0 <= 6, "一直沒人理就越問越慢（128 秒內 " .. count - n0 .. " 封）")
+    there[2].stuck, there[3].stuck = false, false
+    for _ = 1, 2 do hit(wa); run(100) end
+    agree(44, "又聽得到伺服器了就馬上重新核對，不會停在舊的")
+    quiet("對完又安靜")
+
+    setup() -- 自己多扣的當場還原，畫面不能先跳到下一段
+    for _ = 1, 9 do hit(wa); run(70) end -- 剩 23
+    wa.h = 21; run(70)
+    wb.h = 18; B.ticks(1)
+    check(wb.h == 21 and worn(wb):find("_1$") and B.M.worst[wb] == nil, "還原前的血量不會先畫出來（" .. wb.h .. " " .. worn(wb) .. "）")
+
+    -- 亂數情境：挨打、開關窗、修好、殭屍走了又來、玩家走遠再回來、換一扇新窗、時鐘往回調，每封包走 0 到 2 秒、不照順序。
+    -- 停手後三邊一定要一樣、這扇窗的傷不能比它自己挨過的還多（承接舊窗的傷）、而且不再送封包
+    local wrong, moved, seeds = {}, 0, tonumber(arg[1]) or 40 -- lua scripts/smoke_harness.lua 1000＝多跑幾組
+    for seed = 1, seeds do
+        math.randomseed(seed)
+        setup()
+        hits = 0
+        delay = function() return math.random(0, 3) == 0 and math.random(0, 2000) or math.random(0, 120) end
+        for _ = 1, 40 do
+            local r, mine = math.random(1, 100), math.random(1, 2) == 1 and wa or wb
+            local here = not away[mine == wa and A or B]
+            if r <= 35 then for _, w in ipairs({ wa, wb }) do if w.h > 6 and not away[w == wa and A or B] then hit(w) end end
+            elseif r <= 65 then if here and mine.h > 6 then hit(mine) end
+            elseif r <= 78 then if here then vanilla(mine) end
+            elseif r <= 84 then if here then mine.h = 50; vanilla(mine) end
+            elseif r <= 90 then calm()
+            elseif r <= 95 then for _, c in ipairs({ S, A, B }) do c.zombie(101, 99) end
+            elseif r <= 96 then skew = skew - 3600000
+            elseif r <= 98 then local c = mine == wa and A or B; if not away[c] then leave(c) elseif away[c] == true then back(c) end
+            else replace(math.random(0, 2000), math.random(0, 2000)) end
+            run(math.random(1, 120))
+        end
+        for _, c in ipairs({ A, B }) do if away[c] == true then back(c) end end
+        run(1000)
+        local n = count
+        run(300)
+        if not (same()) or ws.h < 50 - 3 * hits or count > n then wrong[#wrong + 1] = seed end
+        if ws.h < 50 then moved = moved + 1 end
+    end
+    check(#wrong == 0 and moved > seeds / 4, seeds .. " 組亂數情境停手後三邊一樣、不承接舊窗的傷、不再送封包（" .. moved .. " 組結束時窗還有傷；出錯的種子：" .. table.concat(wrong, " ") .. "）")
+
+    -- 只有一台在扣、沒有別的事：不管封包怎麼晚到，每一下都要算到
+    wrong = {}
+    for seed = 1, seeds do
+        math.randomseed(seed)
+        setup()
+        delay = function() return math.random(0, 3) == 0 and math.random(0, 2000) or math.random(0, 120) end
+        local n = math.random(1, 15)
+        for _ = 1, n do hit(wa); run(math.random(1, 90)) end
+        run(700)
+        if not (same(50 - 3 * n)) then wrong[#wrong + 1] = seed end
+    end
+    check(#wrong == 0, seeds .. " 組只有一台在扣的亂數情境，每一下都算到（出錯的種子：" .. table.concat(wrong, " ") .. "）")
+
+    setup(true) -- 很多本來就有傷、沒人在打的窗：不能一次全問，問完就安靜、不能每 tick 都看
+    for i = 1, 300 do for _, c in ipairs({ S, A, B }) do c.put("IsoWindow", TILE, 60 + i % 30, 60 + i // 30, { h = 30, max = 50 }) end end
+    local most, before = 0, count
+    for _ = 1, 500 do local n = count; run(1); most = math.max(most, count - n) end
+    check(most <= 2 and count - before == 600, "300 扇舊傷窗，每台每個 tick 最多問一扇，每扇問一次（共 " .. count - before .. " 封）")
+    run(900)
+    local looked = 0
+    for _, w in ipairs(A.windows) do
+        local get = w.getHealth
+        rawset(w, "getHealth", function(o) looked = looked + 1; return get(o) end)
+    end
+    local n = count
+    A.ticks(1); net()
+    check(looked <= 60 and count == n, "之後只輪流看、不再送（這個 tick 看了 " .. looked .. " 扇）")
+end
 
 print()
 if failures > 0 then
     print(failures .. " 項失敗")
     os.exit(1)
 end
-print("全部通過（記得補上真正的情境）")
+print("全部通過")

@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Вот-вот сломается",
+  "UI_MinidoracatAboutToBreak_windows": "Окна: показывать трещины",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "При 80%% прочности стекло трескается, при 40%% оно вот-вот разобьётся.\nВ сетевой игре прочность окон остаётся общей для всех, даже если это выключено.",
+  "UI_MinidoracatAboutToBreak_doors": "Двери: показывать повреждения",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "При 80%% прочности двери трескаются, при 40%% в них появляются дыры.\nЕсли установлен и Visible Door Damage, при включённой опции двери рисует этот мод.",
+  "UI_MinidoracatAboutToBreak_walls": "Стены и заборы: показывать повреждения",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Построенные вами стены и заборы трескаются при 80%% прочности, а при 40%% в них появляются сквозные дыры.",
+  "UI_MinidoracatAboutToBreak_feet": "Стены: повреждения и у основания",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "В помещении игра опускает стены перед вами.\nВидимая нижняя часть тоже показывает повреждения.",
+  "UI_MinidoracatAboutToBreak_icons": "Значок на стенах, которых не видно",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Когда игра опускает стену, маленький значок отмечает там стены, двери и окна с прочностью 40%% и ниже."
+}

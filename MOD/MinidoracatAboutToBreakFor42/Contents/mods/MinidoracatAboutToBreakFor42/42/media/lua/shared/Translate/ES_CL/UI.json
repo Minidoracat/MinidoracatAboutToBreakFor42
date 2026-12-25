@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "A punto de romperse",
+  "UI_MinidoracatAboutToBreak_windows": "Ventanas: mostrar grietas",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Al 80 %% de resistencia el cristal se agrieta y al 40 %% está a punto de romperse.\nEn multijugador, todos comparten la resistencia de las ventanas aunque esto esté desactivado.",
+  "UI_MinidoracatAboutToBreak_doors": "Puertas: mostrar daños",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Al 80 %% de resistencia se agrietan y al 40 %% se abren agujeros.\nSi también tienes Visible Door Damage, este mod dibuja las puertas mientras esto esté activado.",
+  "UI_MinidoracatAboutToBreak_walls": "Muros y vallas: mostrar daños",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Los muros y vallas que construyas se agrietan al 80 %% de resistencia y al 40 %% tienen agujeros por los que se puede ver.",
+  "UI_MinidoracatAboutToBreak_feet": "Muros: mostrar daños también en la base",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "Cuando estás dentro, el juego baja los muros que tienes delante.\nLa parte que queda visible también muestra los daños.",
+  "UI_MinidoracatAboutToBreak_icons": "Icono pequeño en los muros que no se ven",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Cuando el juego baja un muro, un icono pequeño señala los muros, puertas y ventanas de esa zona con un 40 %% de resistencia o menos."
+}

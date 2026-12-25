@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Prestes a quebrar",
+  "UI_MinidoracatAboutToBreak_windows": "Janelas: mostrar rachaduras",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Com 80%% de resistência o vidro racha e com 40%% está prestes a estilhaçar.\nNo multijogador, todos continuam compartilhando a resistência das janelas mesmo com isto desligado.",
+  "UI_MinidoracatAboutToBreak_doors": "Portas: mostrar danos",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Com 80%% de resistência as portas racham e com 40%% ficam com buracos.\nSe o Visible Door Damage também estiver instalado, este mod desenha as portas enquanto isto estiver ligado.",
+  "UI_MinidoracatAboutToBreak_walls": "Paredes e cercas: mostrar danos",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "As paredes e cercas que você constrói racham com 80%% de resistência e com 40%% ficam com buracos por onde dá para ver.",
+  "UI_MinidoracatAboutToBreak_feet": "Paredes: mostrar danos também na base",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "Dentro de casa, o jogo abaixa as paredes à sua frente.\nA parte que continua visível também mostra os danos.",
+  "UI_MinidoracatAboutToBreak_icons": "Ícone pequeno nas paredes que não dá para ver",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Quando o jogo abaixa uma parede, um ícone pequeno marca as paredes, portas e janelas dali com 40%% de resistência ou menos."
+}

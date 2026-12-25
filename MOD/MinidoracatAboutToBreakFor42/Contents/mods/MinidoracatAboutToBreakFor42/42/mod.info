@@ -4,3 +4,5 @@ description=[B42]門、窗、牆被殭屍打到快破時，會先裂開、再破
 poster=poster.png
 modversion=42.23.0-0.1.0
 versionMin=42.23.0
+pack=AboutToBreak
+tiledef=AboutToBreak 7433

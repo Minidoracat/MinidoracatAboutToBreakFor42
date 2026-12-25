@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Zaraz się rozpadnie",
+  "UI_MinidoracatAboutToBreak_windows": "Okna: pokazuj pęknięcia",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Przy 80%% wytrzymałości szyba pęka, a przy 40%% zaraz się rozbije.\nW trybie wieloosobowym wszyscy nadal mają wspólną wytrzymałość okien, nawet gdy ta opcja jest wyłączona.",
+  "UI_MinidoracatAboutToBreak_doors": "Drzwi: pokazuj uszkodzenia",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Przy 80%% wytrzymałości drzwi pękają, a przy 40%% mają dziury.\nJeśli masz też Visible Door Damage, drzwi rysuje ten mod, gdy opcja jest włączona.",
+  "UI_MinidoracatAboutToBreak_walls": "Ściany i płoty: pokazuj uszkodzenia",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Zbudowane przez ciebie ściany i płoty pękają przy 80%% wytrzymałości, a przy 40%% mają dziury, przez które widać.",
+  "UI_MinidoracatAboutToBreak_feet": "Ściany: uszkodzenia także przy podłodze",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "Gdy jesteś w budynku, gra obniża ściany przed tobą.\nWidoczny dół ściany też pokazuje uszkodzenia.",
+  "UI_MinidoracatAboutToBreak_icons": "Mała ikona na niewidocznych ścianach",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Gdy gra obniża ścianę, mała ikona oznacza tam ściany, drzwi i okna z wytrzymałością 40%% lub mniejszą."
+}

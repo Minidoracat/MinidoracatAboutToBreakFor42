@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Kırılmak Üzere",
+  "UI_MinidoracatAboutToBreak_windows": "Pencereler: çatlakları göster",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Dayanıklılık %%80 olunca cam çatlar, %%40 olunca kırılmak üzeredir.\nÇok oyunculu modda bu kapalı olsa da pencere dayanıklılığı herkes için ortaktır.",
+  "UI_MinidoracatAboutToBreak_doors": "Kapılar: hasarı göster",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Dayanıklılık %%80 olunca kapılar çatlar, %%40 olunca delinir.\nVisible Door Damage da kuruluysa, bu açıkken kapıları bu mod çizer.",
+  "UI_MinidoracatAboutToBreak_walls": "Duvarlar ve çitler: hasarı göster",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Yaptığın duvarlar ve çitler %%80 dayanıklılıkta çatlar, %%40 olunca arkası görünen delikler açılır.",
+  "UI_MinidoracatAboutToBreak_feet": "Duvarlar: hasarı alt kısımda da göster",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "İçerideyken oyun önündeki duvarları alçaltır.\nGörünen alt kısım da hasarı gösterir.",
+  "UI_MinidoracatAboutToBreak_icons": "Görünmeyen duvarlarda küçük simge",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Oyun bir duvarı alçalttığında, oradaki dayanıklılığı %%40 veya daha az olan duvar, kapı ve pencereler küçük bir simgeyle işaretlenir."
+}

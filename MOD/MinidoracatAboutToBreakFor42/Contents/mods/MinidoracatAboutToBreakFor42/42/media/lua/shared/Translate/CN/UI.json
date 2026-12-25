@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "快被打破了",
+  "UI_MinidoracatAboutToBreak_windows": "窗户：显示裂痕",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "血量剩 80%% 时玻璃裂开，剩 40%% 时快要碎掉。\n多人时关掉这项，大家的窗户血量还是共用。",
+  "UI_MinidoracatAboutToBreak_doors": "门：显示破损",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "血量剩 80%% 时裂开，剩 40%% 时破洞。\n如果也装了 Visible Door Damage，\n开着这项时门由本 MOD 来画。",
+  "UI_MinidoracatAboutToBreak_walls": "墙和栅栏：显示破损",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "你建的墙和栅栏，血量剩 80%% 时裂开，\n剩 40%% 时破洞，看得到后面。",
+  "UI_MinidoracatAboutToBreak_feet": "墙：墙脚也画出破损",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "人在屋里时，游戏会把面前的墙压低，\n只留下墙脚。开着这项，墙脚也看得出破损。",
+  "UI_MinidoracatAboutToBreak_icons": "看不到的墙：用小图标提醒",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "墙被游戏压低时，在那里血量剩 40%% 以下的\n墙、门、窗上放一个小图标。"
+}

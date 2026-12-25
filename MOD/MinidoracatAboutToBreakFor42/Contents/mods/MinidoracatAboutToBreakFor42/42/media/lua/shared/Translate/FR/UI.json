@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Sur le point de céder",
+  "UI_MinidoracatAboutToBreak_windows": "Fenêtres : afficher les fissures",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "À 80 %% de solidité, la vitre se fissure ; à 40 %%, elle est près d'éclater.\nEn multijoueur, tout le monde partage la solidité des fenêtres même si cette option est désactivée.",
+  "UI_MinidoracatAboutToBreak_doors": "Portes : afficher les dégâts",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "À 80 %% de solidité, elles se fissurent ; à 40 %%, elles sont trouées.\nSi Visible Door Damage est aussi installé, ce mod dessine les portes tant que cette option est activée.",
+  "UI_MinidoracatAboutToBreak_walls": "Murs et clôtures : afficher les dégâts",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Les murs et clôtures que vous construisez se fissurent à 80 %% de solidité et ont des trous à travers lesquels on voit à 40 %%.",
+  "UI_MinidoracatAboutToBreak_feet": "Murs : afficher aussi les dégâts en bas",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "À l'intérieur, le jeu abaisse les murs devant vous.\nLa partie qui reste visible montre aussi les dégâts.",
+  "UI_MinidoracatAboutToBreak_icons": "Petite icône sur les murs cachés",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Quand le jeu abaisse un mur, une petite icône signale les murs, portes et fenêtres à 40 %% de solidité ou moins."
+}

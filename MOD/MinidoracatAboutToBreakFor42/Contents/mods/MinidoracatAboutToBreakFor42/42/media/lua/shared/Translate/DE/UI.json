@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "Kurz vorm Durchbruch",
+  "UI_MinidoracatAboutToBreak_windows": "Fenster: Risse anzeigen",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "Bei 80 %% Haltbarkeit bekommt das Glas Risse, bei 40 %% ist es kurz vorm Zerspringen.\nIm Mehrspielermodus teilen sich alle weiterhin die Haltbarkeit der Fenster, auch wenn dies aus ist.",
+  "UI_MinidoracatAboutToBreak_doors": "Türen: Schäden anzeigen",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "Bei 80 %% Haltbarkeit bekommen Türen Risse, bei 40 %% Löcher.\nIst auch Visible Door Damage installiert, zeichnet diese Mod die Türen, solange dies an ist.",
+  "UI_MinidoracatAboutToBreak_walls": "Wände und Zäune: Schäden anzeigen",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "Selbst gebaute Wände und Zäune bekommen bei 80 %% Haltbarkeit Risse und bei 40 %% Löcher, durch die man hindurchsieht.",
+  "UI_MinidoracatAboutToBreak_feet": "Wände: Schäden auch am unteren Rand",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "In Gebäuden senkt das Spiel die Wände vor dir ab.\nAuch der sichtbare untere Rand zeigt dann die Schäden.",
+  "UI_MinidoracatAboutToBreak_icons": "Kleines Symbol an verdeckten Wänden",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "Senkt das Spiel eine Wand ab, markiert ein kleines Symbol dort Wände, Türen und Fenster mit höchstens 40 %% Haltbarkeit."
+}

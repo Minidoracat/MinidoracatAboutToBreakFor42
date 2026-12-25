@@ -1,0 +1,13 @@
+{
+  "UI_MinidoracatAboutToBreak_Title": "부서지기 직전",
+  "UI_MinidoracatAboutToBreak_windows": "창문: 금 표시",
+  "UI_MinidoracatAboutToBreak_windows_tooltip": "내구도가 80%%면 유리에 금이 가고, 40%%면 깨지기 직전이 됩니다.\n멀티플레이에서는 이 옵션을 꺼도 창문 내구도를 모두가 공유합니다.",
+  "UI_MinidoracatAboutToBreak_doors": "문: 손상 표시",
+  "UI_MinidoracatAboutToBreak_doors_tooltip": "내구도가 80%%면 금이 가고, 40%%면 구멍이 납니다.\nVisible Door Damage도 설치했다면, 켜져 있는 동안 이 모드가 문을 그립니다.",
+  "UI_MinidoracatAboutToBreak_walls": "벽과 울타리: 손상 표시",
+  "UI_MinidoracatAboutToBreak_walls_tooltip": "직접 지은 벽과 울타리는 내구도가 80%%면 금이 가고, 40%%면 뒤가 보이는 구멍이 납니다.",
+  "UI_MinidoracatAboutToBreak_feet": "벽: 아랫부분에도 손상 표시",
+  "UI_MinidoracatAboutToBreak_feet_tooltip": "실내에 있으면 앞쪽 벽이 낮게 표시됩니다.\n남아 있는 아랫부분에도 손상을 표시합니다.",
+  "UI_MinidoracatAboutToBreak_icons": "보이지 않는 벽을 작은 아이콘으로 알림",
+  "UI_MinidoracatAboutToBreak_icons_tooltip": "벽이 낮게 표시될 때, 내구도가 40%% 이하인 벽, 문, 창문에 작은 아이콘을 표시합니다."
+}
