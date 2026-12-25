@@ -43,8 +43,8 @@ local function choose(name, sprite)
     local key
     if Index.walls[name] then
         key = name
-    elseif group == "gate" or garage > 3 then
-        return false -- MOD 的雙扇大門形狀不一定；打開的車庫門只剩上緣，套整面的圖會浮在半空
+    elseif group == "gate" or garage > 3 or props:has(IsoFlagType.open) then
+        return false -- MOD 的雙扇大門形狀不一定；打開的車庫門只剩上緣、拉門中間是空的，套整面的圖會浮在半空
     elseif props:has(IsoFlagType.WindowN) or props:has(IsoFlagType.WindowW) or props:has(IsoFlagType.DoorWallN) or props:has(IsoFlagType.DoorWallW) then
         return false -- 窗框、門框
     elseif props:has(IsoFlagType.WallN) ~= props:has(IsoFlagType.WallW) then

@@ -37,6 +37,7 @@ local PROPS = {
     carpentry_02_81 = { WallN = true }, walls_interior_house_01_1 = { WallN = true, MaterialType = "Plaster" }, walls_interior_house_01_5 = { WallN = true },
     walls_exterior_wooden_01_25 = { WallN = true }, walls_exterior_wooden_01_33 = { WallN = true, DoorWallN = true }, mod_low_wall_1 = { WallN = true, low = true },
     fixtures_doors_01_5 = { doorN = true }, fixtures_doors_01_7 = { doorW = true }, mod_door_1 = { doorN = true, Material = "Wood" },
+    fixtures_doors_01_109 = { doorN = true }, fixtures_doors_01_111 = { doorN = true, open = true }, -- 打開的那張，旗標是引擎開機時補的（IsoWorld.java:1507-1512）
     mod_garage_1 = { GarageDoor = "2", WallN = true },
     walls_garage_01_3 = { GarageDoor = "1", WallN = true }, walls_garage_01_4 = { GarageDoor = "2", WallN = true }, walls_garage_01_5 = { GarageDoor = "3", WallN = true },
 }
@@ -301,6 +302,11 @@ do
     check(worn(mg) == "std_wall_plaster_N_2" and mg.spr == G.env.getSprite("mod_garage_1"), "MOD 的車庫門只塗黑，不當成牆去挖洞")
     d.spr = opened; G.ticks(1)
     check(d.spr ~= opened and d.spr.n == opened.n, "開門後下一個 tick 就換成打開的破損樣子")
+    local glass = G.put("IsoDoor", "fixtures_doors_01_109", 111, 100, { h = 20 })
+    G.fire("OnObjectAdded", glass); G.ticks(20)
+    check(worn(glass) == "fixtures_doors_01_109_2", "玻璃拉門關著有裂痕")
+    glass.spr = G.env.getSprite("fixtures_doors_01_111"); G.ticks(1)
+    check(worn(glass) == "" and glass.spr.n == "fixtures_doors_01_111", "玻璃拉門打開後那裡是空的，不留裂痕")
     d.spr = shut; G.ticks(1); d.h = 100; G.ticks(5)
     check(d.spr == shut, "修好換回原本的門")
     check(#log == 1 and log[1] == false, "門由我們畫時請 VDD 停手一次")
