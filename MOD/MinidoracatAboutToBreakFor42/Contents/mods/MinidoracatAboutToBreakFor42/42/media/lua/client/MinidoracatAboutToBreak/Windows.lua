@@ -5,15 +5,19 @@ local Art, on = M.Art, M.on
 
 local PER_TICK = 60
 local cursor = 0
+local cracked = {} -- 正在顯示裂痕的窗 -> 上次畫的樣子
 
 local function draw(w, cond)
+    local k = cracked[w]
     local st = on.windows and M.stage(cond) or 0
     if st > 0 and w:isDestroyed() then st = 0 end
-    M.mark(w, st, w:isNorth())
-    if st == 0 and w:getAttachedAnimSpriteCount() == 0 then return end -- 絕大多數到這裡就結束
+    if st == 0 and not k then return end -- 絕大多數到這裡就結束。附近常有幾百扇完好的窗，多問引擎一件事都會累積
     local spr = w:getSprite()
-    local name = spr and spr:getName()
-    Art.overlays(w, st > 0 and name and M.Index.glass[name] and "glass_" .. name .. "_" .. st or nil, nil, w:isNorth())
+    if k and st == k.st and spr == k.spr and w:getAttachedAnimSpriteCount() == k.count and (not k.mark or w:isAttachedAnimSprite(k.mark)) then return end
+    local name, north = spr and spr:getName(), w:isNorth()
+    local mark = Art.overlays(w, st > 0 and name and M.Index.glass[name] and "glass_" .. name .. "_" .. st or nil, nil, north)
+    M.mark(w, st, north)
+    cracked[w] = st > 0 and { st = st, spr = spr, count = w:getAttachedAnimSpriteCount(), mark = mark } or nil
 end
 
 -- ---------------------------------------------------------------- 多人共用血量
@@ -58,9 +62,14 @@ local function ask(w, t, h, now)
     end
 end
 
+local function waiting(t, now)
+    return t.k and M.since(t.at, now) < WAIT * math.min(t.tries, 12)
+end
+
 local function watch(w, now)
     local h, t = w:getHealth(), track[w]
-    if h <= 0 or w:isDestroyed() then return end -- 要破了、破了：原版自己會同步（IsoWindow.java:259-261）
+    if t and h == t.was and (h == t.c or not t.other and waiting(t, now)) then return end -- 絕大多數到這裡就結束：沒有新的事
+    if h <= 0 or w:isDestroyed() or w:getObjectIndex() < 0 then return end -- 要破了、破了：原版自己會同步（IsoWindow.java:259-261）
     if not t then t = follow(w, now) end
     if h ~= t.was then t.was, t.hot, hot[w] = h, now, t end
     if h == t.c then return end
@@ -69,7 +78,7 @@ local function watch(w, now)
         return
     end
     if t.k then
-        if M.since(t.at, now) < WAIT * math.min(t.tries, 12) then return end
+        if waiting(t, now) then return end
     elseif not t.c then
         if firstAt == now then return end -- 剛進場可能有幾百扇本來就有傷的，每 tick 只問一扇
         if ask(w, t, h, now) then firstAt = now end
@@ -133,36 +142,39 @@ local function sweep(now)
             later[k] = nil
         end
     end
-    for o in pairs(M.worst) do
-        if o:getObjectIndex() < 0 then M.worst[o] = nil end
+    for _, seen in ipairs({ M.worst, cracked }) do
+        for o in pairs(seen) do
+            if o:getObjectIndex() < 0 then seen[o] = nil end
+        end
     end
 end
 
 local sweptAt, helloAt = 0, nil
 function M.updateWindows()
     if not M.running then return end
-    local windows, now = getCell():getWindowList(), getTimestampMs()
+    local windows, now, mp = getCell():getWindowList(), getTimestampMs(), isClient()
+    -- 正在挨打的先看：自己多扣的當場還原，下面輪到它時看到的就是大家的值，不必再看一次
+    for w, t in pairs(hot) do
+        if M.since(t.hot, now) < 10000 then watch(w, now) else hot[w] = nil end
+    end
     local n = windows:size()
     for _ = 1, math.min(n, PER_TICK) do
         cursor = cursor + 1
         if cursor > n then cursor = 1 end
         local w = windows:get(cursor - 1)
         local cond = w:getThumpCondition()
-        if isClient() and (cond < 1 or track[w]) then
+        if mp and (cond < 1 or track[w]) and not hot[w] then
             watch(w, now)
             cond = w:getThumpCondition() -- 自己多扣的可能剛還原
         end
         draw(w, cond)
-    end
-    for w, t in pairs(hot) do
-        if M.since(t.hot, now) < 10000 and w:getObjectIndex() >= 0 and not w:isDestroyed() then watch(w, now) else hot[w] = nil end
     end
     if M.since(sweptAt, now) >= 1000 then
         sweptAt = now
         sweep(now)
     end
     -- 地圖下載完到真的進場之間，那幾秒挨打的窗沒人通知我們，進場後問一次。等 5 秒是因為進場的封包和這封不保證誰先到
-    if isClient() and helloAt ~= true then
+    if mp and helloAt ~= true then
         helloAt = helloAt or now
         if M.since(helloAt, now) >= 5000 then
             helloAt = true

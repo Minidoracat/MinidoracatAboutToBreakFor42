@@ -5,7 +5,7 @@ require "MinidoracatAboutToBreak/Options"
 local M = MinidoracatAboutToBreak
 local Art, on = M.Art, M.on
 
-local PER_TICK, SQUARES, RADIUS = 60, 24, 14 -- 每 tick 看幾個物件、巡幾格；巡邏範圍（格）
+local PER_TICK, SQUARES, RADIUS = 50, 12, 14 -- 每 tick 看幾個物件、巡幾格；巡邏範圍（格）
 local known, list, cursor = {}, {}, 0 -- known[物件]＝狀態；list＝同一批物件的陣列，輪流看用
 local worn = {} -- 正在顯示破損的門
 local open = {} -- 真的有洞的牆
@@ -122,12 +122,12 @@ end
 -- ---------------------------------------------------------------- 洞後面的殭屍
 -- 玩家的視線被牆擋住，引擎每一格都把貼著牆的殭屍往透明拉（IsoPlayer.java:5764），洞裡就只看得到空地。
 -- 讓那幾隻保持不透明；有深度比對，牆沒破的地方照樣擋住，只有洞裡露得出來
-local function peek(e)
+local function peek(e, cell)
     local seen = false
     for _, p in ipairs(players) do
         if math.abs(e.x - p.x) < 15 and math.abs(e.y - p.y) < 15 then
             for d = -1, 0 do
-                local sq = getCell():getGridSquare(e.n and e.x + d or e.x - 1, e.n and e.y - 1 or e.y + d, e.z)
+                local sq = cell:getGridSquare(e.n and e.x + d or e.x - 1, e.n and e.y - 1 or e.y + d, e.z)
                 local moving = sq and sq:getMovingObjects()
                 for i = 0, (moving and moving:size() or 0) - 1 do
                     local z = moving:get(i)
@@ -145,6 +145,7 @@ end
 local phase = 0
 local function lookThrough()
     phase = (phase + 1) % 8 -- 後面有殭屍的破牆每 tick 看；沒有的分 8 次輪流（60 fps 時殭屍靠上來最多晚 0.13 秒）
+    local cell = getCell()
     for i = #open, 1, -1 do
         local e = open[i]
         if e.hot or i % 8 == phase then
@@ -155,7 +156,7 @@ local function lookThrough()
                 open[i] = open[#open]
                 open[#open] = nil
             else
-                e.hot = peek(e) or e.k.gone
+                e.hot = peek(e, cell) or e.k.gone
             end
         end
     end

@@ -125,6 +125,7 @@ local function boot(opt)
         invalidateRenderChunkLevel = function(s) s.redraws = s.redraws + 1 end, isDoor = function(s) return s.door end,
         getSpriteModel = function() return Model{ name = "slot" } end,
         isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h end }
+    G.methods = Obj
     function G.put(kind, tile, x, y, more)
         local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, broken = false }
         for k, v in pairs(more or {}) do o[k] = v end
@@ -316,6 +317,34 @@ do
     check(log[#log] == false, "玩家原本就關著 VDD 的話，不會替他打開")
 end
 
+print("效能：每次更新問引擎幾件事（實機量毫秒，這裡防止又多問）")
+do
+    local G = boot({})
+    local asked, all = 0, {}
+    for i = 0, 299 do all[#all + 1] = G.put("IsoWindow", "fixtures_windows_01_1", 200 + i % 30, 200 + i // 30, { h = 50, max = 50 }) end
+    for i = 0, 299 do
+        all[#all + 1] = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 300 + i % 30, 200 + i // 30)
+        G.fire("OnObjectAdded", all[#all])
+    end
+    G.start(); G.ticks(40)
+    for _, o in ipairs(all) do
+        for name in pairs(G.methods) do
+            local get = o[name]
+            rawset(o, name, function(...) asked = asked + 1; return get(...) end)
+        end
+    end
+    asked = 0; G.M.updateWindows()
+    check(asked <= 60, "完好的窗只問血量（這次問了 " .. asked .. " 件）")
+    asked = 0; G.M.updateWalls()
+    check(asked <= 2 * 50, "完好的牆只問在不在、血量（這次問了 " .. asked .. " 件）")
+    for _, o in ipairs(all) do o.h = 5 end
+    G.ticks(40)
+    asked = 0; G.M.updateWindows()
+    check(asked <= 60 * 5, "裂過的窗沒變就不重算（這次問了 " .. asked .. " 件）")
+    asked = 0; G.M.updateWalls()
+    check(asked <= 50 * 6, "破過的牆沒變就不重算（這次問了 " .. asked .. " 件）")
+end
+
 print("窗：裂痕、破掉、關掉選項；小圖示")
 do
     local G = boot({ players = 2 })
@@ -325,13 +354,18 @@ do
     check(worn(w) == "glass_fixtures_windows_01_1_1", "50 血的窗剩 40 裂開")
     w.h = 20; G.ticks(10)
     check(worn(w) == "glass_fixtures_windows_01_1_2" and #G.ui == 2 and G.ui[2].only == 1, "剩 20 快破；兩位玩家各有自己的圖示層")
+    w.att = {}; G.ticks(10)
+    check(worn(w) == "glass_fixtures_windows_01_1_2", "窗的疊圖被引擎清掉後會補回來")
+    w.att[1].n = "other_mod_mirror_1"; G.ticks(10)
+    check(worn(w) == "glass_fixtures_windows_01_1_2" and select(2, worn(w)) == 1, "疊圖被換成別人的、張數剛好一樣，也會補回來")
+    w.att = {}; G.ticks(10); w.redraws = 0
     for _, o in ipairs(G.ui) do o:render() end
     check(#G.draws == 0, "牆沒被切低就沒有圖示")
-    w.sq.cut = 2; G.ticks(10); G.ui[1]:render()
+    w.sq.cut = 2; G.ticks(20); G.ui[1]:render()
     check(#G.draws == 0, "切低的是另一面也沒有")
-    w.sq.cut = 3; G.ticks(10); G.ui[1]:render(); G.ui[2]:render()
+    w.sq.cut = 3; G.ticks(20); G.ui[1]:render(); G.ui[2]:render()
     check(#G.draws == 2 and G.draws[1].x == G.draws[2].x, "北面被切低就有，分割畫面兩邊各自的座標正確")
-    G.players = 1; G.ticks(10); G.draws = {}; G.ui[1]:render(); G.ui[2]:render()
+    G.players = 1; G.ticks(20); G.draws = {}; G.ui[1]:render(); G.ui[2]:render()
     check(#G.draws == 1, "第二位玩家離開，他那邊的圖示不會留著")
     G.players = 2; G.set("icons", false); G.ticks(10); G.draws = {}; G.ui[1]:render()
     check(#G.draws == 0, "關掉小圖示就沒有")

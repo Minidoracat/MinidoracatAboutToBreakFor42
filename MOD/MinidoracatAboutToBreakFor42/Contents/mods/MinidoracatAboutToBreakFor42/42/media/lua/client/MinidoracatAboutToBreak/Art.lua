@@ -98,9 +98,9 @@ local function attach(o, key, north)
     if tex and not tex:isReady() then loading[#loading + 1] = { o = o, tex = tex } end
 end
 
--- 讓物件上剛好掛著 a、b 這兩張（nil＝不要）。別人的疊圖不碰；已經掛著的不重掛
+-- 讓物件上剛好掛著 a、b 這兩張（nil＝不要），回傳 a 那張圖。別人的疊圖不碰；已經掛著的不重掛
 function Art.overlays(o, a, b, north)
-    local list = o:getAttachedAnimSprite()
+    local list, mark = o:getAttachedAnimSprite(), a and overlay(a, north) or nil
     for i = (list and list:size() or 0) - 1, 0, -1 do
         local s = list:get(i):getName()
         if s and string.sub(s, 1, #PRE) == PRE then
@@ -110,6 +110,7 @@ function Art.overlays(o, a, b, north)
     end
     if a then attach(o, a, north) end
     if b then attach(o, b, north) end
+    return mark
 end
 
 function Art.tick()
@@ -247,6 +248,6 @@ function Art.wear(o, k, st, fire)
     local want = mine or spr
     if not mine and spr and spr == k.mine then want = getSprite(name) end -- 不是我們那塊：開關門、上漆時引擎已經換掉了，不要換回舊的
     if want ~= spr then o:setSprite(want) end
-    k.mine, k.hole, k.mark = mine or nil, hole, key and overlay(key, north) or nil
-    Art.overlays(o, key, foot, north)
+    k.mine, k.hole = mine or nil, hole
+    k.mark = Art.overlays(o, key, foot, north)
 end

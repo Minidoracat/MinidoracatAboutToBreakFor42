@@ -3,7 +3,7 @@ require "ISUI/ISUIElement"
 require "MinidoracatAboutToBreak/Windows"
 local M = MinidoracatAboutToBreak
 
-local LOOK_MS, RANGE, MOST = 100, 15, 40 -- 多久重挑一次（毫秒）、幾格內、同時最多幾個
+local LOOK_MS, RANGE, MOST = 200, 15, 40 -- 多久重挑一次（毫秒）、幾格內、同時最多幾個
 
 local Overlay = ISUIElement:derive("MinidoracatAboutToBreakIcons")
 
@@ -22,10 +22,8 @@ end
 local function pick(o, p, now)
     local marks = {}
     for obj, e in pairs(M.worst) do
-        if obj:getObjectIndex() < 0 then
-            M.worst[obj] = nil
-        elseif #marks < MOST and e.z == p.z and math.abs(e.x - p.x) < RANGE and math.abs(e.y - p.y) < RANGE then
-            local sq = obj:getSquare()
+        if #marks < MOST and e.z == p.z and math.abs(e.x - p.x) < RANGE and math.abs(e.y - p.y) < RANGE then
+            local sq = obj:getObjectIndex() >= 0 and obj:getSquare()
             local cut = sq and sq:getPlayerCutawayFlag(p.id, now) or 0 -- 1＝北面、2＝西面、3＝兩面（IsoGridSquare.java:384-409）
             if e.n and cut % 2 == 1 or not e.n and cut >= 2 then
                 marks[#marks + 1] = { x = e.n and e.x + 0.5 or e.x, y = e.n and e.y or e.y + 0.5, z = e.z }
