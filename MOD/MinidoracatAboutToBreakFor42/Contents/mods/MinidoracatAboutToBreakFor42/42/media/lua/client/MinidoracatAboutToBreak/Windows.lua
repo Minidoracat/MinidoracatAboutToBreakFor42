@@ -149,25 +149,27 @@ local function sweep(now)
     end
 end
 
-local sweptAt, helloAt = 0, nil
+local sweptAt, helloAt, turn = 0, nil, 0
 function M.updateWindows()
     if not M.running then return end
     local windows, now, mp = getCell():getWindowList(), getTimestampMs(), isClient()
-    -- 正在挨打的先看：自己多扣的當場還原，下面輪到它時看到的就是大家的值，不必再看一次
-    for w, t in pairs(hot) do
-        if M.since(t.hot, now) < 10000 then watch(w, now) else hot[w] = nil end
-    end
+    turn = turn + 1
     local n = windows:size()
     for _ = 1, math.min(n, PER_TICK) do
         cursor = cursor + 1
         if cursor > n then cursor = 1 end
         local w = windows:get(cursor - 1)
         local cond = w:getThumpCondition()
-        if mp and (cond < 1 or track[w]) and not hot[w] then
+        if mp and (cond < 1 or track[w]) then
             watch(w, now)
+            if track[w] then track[w].turn = turn end
             cond = w:getThumpCondition() -- 自己多扣的可能剛還原
         end
         draw(w, cond)
+    end
+    -- 這次還沒看過的。一定排在後面：每 tick 只問一扇新的，先跑這裡的話，舊傷窗會插到剛挨打的前面，等問到它殭屍可能已經死了、那一下就不算
+    for w, t in pairs(hot) do
+        if M.since(t.hot, now) >= 10000 then hot[w] = nil elseif t.turn ~= turn then watch(w, now) end
     end
     if M.since(sweptAt, now) >= 1000 then
         sweptAt = now

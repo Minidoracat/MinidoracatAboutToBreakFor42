@@ -696,6 +696,11 @@ do
     end
     check(#wrong == 0, seeds .. " 組只有一台在扣的亂數情境，每一下都算到（出錯的種子：" .. table.concat(wrong, " ") .. "）")
 
+    setup() -- 進場時旁邊有舊傷窗：剛挨打的那扇要先問。晚了的話殭屍已經被打死，伺服器會當成亂報
+    for i = 1, 2 do for _, c in ipairs({ S, A, B }) do c.put("IsoWindow", TILE, 101 + i, 100, { h = 30, max = 50 }) end end
+    run(1); hit(wa); run(3); calm(); run(100)
+    agree(47, "旁邊有舊傷窗時，剛進場就挨的那一下照算")
+
     setup(true) -- 很多本來就有傷、沒人在打的窗：不能一次全問，問完就安靜、不能每 tick 都看
     for i = 1, 300 do for _, c in ipairs({ S, A, B }) do c.put("IsoWindow", TILE, 60 + i % 30, 60 + i // 30, { h = 30, max = 50 }) end end
     local most, before = 0, count
