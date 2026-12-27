@@ -10,8 +10,10 @@ local Index = M.Index
 local Art = {}
 M.Art = Art
 
-local PRE = "AboutToBreak/" -- 我們的疊圖名字開頭，也是貼圖資料夾
-local function file(key) return "media/textures/" .. PRE .. key .. ".png" end
+local DIR = "AboutToBreak/" -- 貼圖資料夾
+-- 我們的疊圖名字開頭，靠它認出自己掛的。第一人稱 MOD Viewpoint 只把 walls_ 開頭的疊圖也畫到窗的背面，少了它，從屋裡看不到南、東側的窗裂開
+local PRE = "walls_" .. DIR
+local function file(key) return "media/textures/" .. DIR .. key .. ".png" end
 
 -- ---------------------------------------------------------------- 這個圖塊用哪一套圖
 local WORD = { { "Metal", "metal" }, { "Wood", "wood" }, { "Log", "wood" }, { "Brick", "brick" }, { "Stone", "stone" }, { "Concrete", "stone" } }
@@ -205,7 +207,7 @@ local function modelled(o, name, d, st)
         local base = getScriptManager():getSpriteModel(name)
         local m = base and IsoObject.new(getCell(), o:getSquare(), slot):getSpriteModel()
         if m then
-            local tex = PRE .. "door_" .. d.tex .. "_" .. st
+            local tex = DIR .. "door_" .. d.tex .. "_" .. st
             -- mipmap（旗標 64）要和原版那張一致：引擎看貼圖有沒有 mipmap 決定混色（IsoObjectModelDrawer.java:570-572），門半透明時
             --（打開、牆被切低）沒有的那種比較深。一般門的貼圖來自圖塊包，有；柵門圖集是單獨的 PNG，沒有。
             -- 同名貼圖只認第一次載入的旗標，所以趕在模型用到之前載
@@ -225,8 +227,8 @@ local function variant(x, y)
     return math.abs(x * 5 + y * 7 + math.floor(x / 3) + math.floor(y / 3) * 2) % 3 + 1
 end
 
--- 讓牆或門看起來像第 st 段（0＝完好）。k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝牆上真的有洞
-function Art.wear(o, k, st, fire)
+-- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑、不挖。k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝牆上真的有洞
+function Art.wear(o, k, st, flat)
     local spr, north = o:getSprite(), o:getNorth()
     local name = spr and spr:getName()
     local b = st > 0 and name and Art.base(name, spr)
@@ -238,7 +240,7 @@ function Art.wear(o, k, st, fire)
         if b.flat then
             mine = flattened(name)
             if not mine then key = nil end
-        elseif st == 2 and b.hole and not fire then
+        elseif st == 2 and b.hole and not flat then
             local v = variant(o:getX(), o:getY())
             mine = holed(name, b.key, v, north)
             if mine then key, hole = b.key .. "_h" .. v, true end

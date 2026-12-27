@@ -203,7 +203,7 @@ end
 local function worn(o)
     local ours, others = {}, 0
     for _, s in ipairs(o.att) do
-        local k = s.n:match("^AboutToBreak/(.*)$")
+        local k = s.n:match("^walls_AboutToBreak/(.*)$")
         if k then ours[#ours + 1] = k else others = others + 1 end
     end
     table.sort(ours)
@@ -237,6 +237,11 @@ do
     w.sq.fire = true; G.ticks(40)
     check(w.spr == orig and worn(w) == "walls_exterior_wooden_01_25_2 walls_exterior_wooden_01_25_f2", "著火時換回原本的牆、改用塗黑的")
     w.sq.fire = false; G.ticks(40)
+    local view = true
+    G.env.Viewpoint = { Loot = { viewOn = function() return view end } }; G.ticks(40)
+    check(w.spr == orig and worn(w) == "walls_exterior_wooden_01_25_2 walls_exterior_wooden_01_25_f2", "Viewpoint 的 3D 視角裡洞改成塗黑")
+    view = false; G.ticks(40)
+    check(w.spr ~= orig and worn(w) == at[40], "切回原本的視角，洞又是真的")
     w.spr = G.env.getSprite("walls_interior_house_01_5"); G.ticks(40) -- 上漆
     check(w.spr.n == "walls_interior_house_01_5" and worn(w):find("std_wall_plaster_N_h%d"), "上漆後照新的牆面破，不會換回舊的")
     w.h = 100; G.ticks(40)

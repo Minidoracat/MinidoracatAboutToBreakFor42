@@ -1,32 +1,136 @@
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
-<!-- 標題：📖 Minidoracat About To Break Mod Guide: XXXX -->
-<!-- 摘要：Doors, windows and walls crack, then break open as zombies pound on them, so you can see at a glance what is about to give way. XXXX -->
+<!-- 標題：📖 Minidoracat About To Break Mod Guide: Reading the Damage -->
+<!-- 摘要：Illustrated guide to the About To Break mod: how much health is left when walls, doors and windows crack or break open, when repairs still work, what you see from indoors, shared window health in multiplayer, settings and known limits. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=XXXX]Minidoracat About To Break 完整說明[/url]
 
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
-[olist]
-[*] [b]XXXX[/b]: XXXX
-[/olist]
-=== 🧰 XXXX (one chapter per feature)
-{{img:01-XXXX-en.jpg}}
 [list]
-[*] [b]XXXX[/b]: XXXX
+[*] [b]Requires[/b]: the current stable Build 42. No other mods.
+[*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
+[*] [b]Saves[/b]: nothing is written to your save. Add or remove it at any time; without it, every wall, door and window is vanilla again.
 [/list]
-=== ⚙️ Sandbox Options and Defaults
+{{img:wall.gif}}
+[i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
+[olist]
+[*] [b]Just enable it[/b]: damaged walls, doors and windows change on their own, no keys to press.
+[*] [b]Cracks[/b]: less than 80% health left. Time to repair.
+[*] [b]Holes[/b]: less than 40% left. It could give way at any moment.
+[/olist]
+=== 🧰 What Cracks and Holes Mean
+{{img:row.gif}}
+[i]Left to right: brick wall, wooden wall, wooden door, window, stone wall, going from intact to cracked to nearly broken.[/i]
 [table]
-[tr][th]Option[/th][th]Default[/th][/tr]
-[tr][td]XXXX[/td][td]XXXX[/td][/tr]
+[tr][th]Health left[/th][th]Walls, fences, doors[/th][th]Windows, glass doors[/th][/tr]
+[tr][td]Above 80%[/td][td]Same as vanilla[/td][td]Same as vanilla[/td][/tr]
+[tr][td]80% or less[/td][td]Cracked[/td][td]Cracked[/td][/tr]
+[tr][td]40% or less[/td][td]Holes you can see through[/td][td]Cracked all over, about to shatter[/td][/tr]
+[/table]
+[h3]When you can still repair[/h3]
+[list]
+[*] [b]Where[/b]: the vanilla "Repair", under "Move Furniture" on the left sidebar. Tools, materials and skills are the same as in vanilla.
+[*] [b]Only between 20% and 95% health[/b]: this is a vanilla rule. Hurry once you see holes: below 20% it cannot be repaired any more, only taken down and rebuilt.
+[*] [b]What can be repaired[/b]: pieces made of wood, logs or metal. Other materials depend on what vanilla supports.
+[*] [b]Once repaired[/b]: it looks like new right away.
+[/list]
+=== 🧰 Walls and Fences
+{{img:walls.jpg}}
+[i]Left to right: wood, log, metal, brick, stone and plaster walls, three of each: intact, cracked, nearly broken.[/i]
+[list]
+[*] [b]What changes[/b]: the walls you build, tall and low fences, metal bars and wire mesh.
+[*] [b]Not all the same[/b]: each kind of wall has three different sets of holes.
+[*] [b]Painted or wallpapered walls[/b]: crack too.
+[*] [b]Holes are only for looking[/b]: until the whole wall falls, neither you nor the zombies can get through.
+[/list]
+=== 🧰 Doors
+{{img:door.gif}}
+[i]Zombies pounding on a door: it cracks, breaks open, and then they walk in.[/i]
+{{img:doors.jpg}}
+[i]Doors you build and doors that come with the map, three of each: intact, cracked, nearly broken.[/i]
+{{img:gates.jpg}}
+[i]A garage door in all three states, and a double gate intact and nearly broken.[/i]
+[list]
+[*] [b]What changes[/b]: single doors, fence gates, double gates and garage doors, both the ones you build and the ones on the map.
+[*] [b]Open doors[/b]: show their damage too.
+[*] [b]Garage doors[/b]: the most damaged section decides how the whole door looks.
+[*] [b]Double gates[/b]: each half goes by its own most damaged section.
+[/list]
+=== 🧰 Windows and Glass Doors
+{{img:window.gif}}
+[i]The glass cracks, then cracks all over, then shatters.[/i]
+[list]
+[*] [b]What changes[/b]: windows that zombies can break, sliding glass doors and swinging glass doors.
+[*] [b]Shared health in multiplayer[/b]: in vanilla every player's computer keeps its own count, so the same window is damaged differently for each player. With this mod everyone uses the one kept by the server.
+[*] [b]Compared with vanilla[/b]: because it is shared, the number of hits a window takes in multiplayer is slightly different. Single player is the same as vanilla.
+[*] [b]Joining late[/b]: you also see windows that were already cracked.
+[*] [b]Hitting a window with your own weapon[/b]: in multiplayer it breaks in one hit without cracking first, as in vanilla.
+[/list]
+=== 🧰 When You Are Indoors
+{{img:inside.gif}}
+[i]When the game lowers the walls in front of you, their bottoms show the damage and small icons mark the spots about to give way.[/i]
+[list]
+[*] [b]Why an extra reminder[/b]: when you step inside, the game lowers the walls in front of you (the lower side of the screen) so that they do not hide you. You cannot see the upper part, or that it is breaking.
+[*] [b]Wall bottoms[/b]: the part that stays visible shows cracks and holes too.
+[*] [b]Icons[/b]: walls, doors and windows at 40% health or less get a small icon in that spot.
+[*] [b]Outside again[/b]: you can see the whole wall, so the icons go away.
+[/list]
+=== ⚙️ Settings
+[list]
+[*] [b]Where[/b]: ESC → OPTIONS → MODS → "About To Break".
+[*] [b]When it takes effect[/b]: as soon as you press APPLY, no restart needed. Only your own screen changes.
+[/list]
+{{img:options-en.jpg}}
+[table]
+[tr][th]Option[/th][th]Default[/th][th]What it does[/th][/tr]
+[tr][td]Windows: show cracks[/td][td]On[/td][td]Windows. In multiplayer, window health is still shared when this is off[/td][/tr]
+[tr][td]Doors: show damage[/td][td]On[/td][td]All doors, including glass and garage doors[/td][/tr]
+[tr][td]Walls and fences: show damage[/td][td]On[/td][td]The walls and fences you build[/td][/tr]
+[tr][td]Walls: also show damage along the bottom[/td][td]On[/td][td]Walls the game lowers while you are indoors[/td][/tr]
+[tr][td]Small icon on walls you can't see[/td][td]On[/td][td]Walls, doors and windows at 40% health or less while you are indoors[/td][/tr]
 [/table]
 === ⚠️ Known Limits
 [list]
-[*] [b]XXXX[/b]: XXXX
+[*] [b]What never changes[/b]: sandbags, barbed wire, pillars, door frames, window frames, and walls that come with the map and cannot be broken by zombies.
+[*] [b]Barricades[/b]: the planks do not show damage. Zombies hit them first, then the door or window behind them.
+[*] [b]Blood around windows[/b]: when a cracked window shatters, blood on that same piece of wall disappears with it.
+[*] [b]3D view with Project Viewpoint[/b]:
+[list]
+[*] Shows damage: doors, windows, fences and the front of walls.
+[*] Does not: the back of walls, which is what you see of the south and east walls from inside a house. The icons do not appear either.
+[*] Holes in walls are black; you cannot see through them. They are back to normal once you leave the 3D view.
+[*] Tested in single player only.
+[/list]
 [/list]
 === ❓ FAQ
-[h3]XXXX?[/h3]
+[h3]Do walls break more easily?[/h3]
 [list]
-[*] XXXX
+[*] No. Nothing about the strength of walls, doors or zombies is changed, only the looks.
+[*] Windows in multiplayer are the one exception, see "Windows and Glass Doors".
+[/list]
+[h3]It was hit. Why does it look the same?[/h3]
+[list]
+[*] Above 80% health everything looks like vanilla. A few more hits and it cracks.
+[*] Check whether that option is turned off in the settings.
+[*] Walls that come with the map cannot be broken by zombies, so there is no health to show.
+[/list]
+[h3]Does it work with Visible Door Damage?[/h3]
+[list]
+[*] Yes, tested in single player and with two players. This mod then draws the doors that come with the map, so the two never overlap.
+[*] To leave them to the other mod, turn off "Doors: show damage" in the settings.
+[/list]
+[h3]Does it work with mods that cover windows and doors?[/h3]
+[list]
+[*] Tested in single player with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]Cover Any Door & Window[/url]: the cover is drawn over the cracks, and you see them when you open it. Not tested together in multiplayer yet.
+[/list]
+[h3]Does it slow the game down?[/h3]
+[list]
+[*] With 400 walls and doors plus 100 windows, each game update takes 0.097 ms longer when everything is intact, and 0.265 ms longer when everything is nearly broken. At 60 frames per second, one frame has 16.7 ms.
+[*] Measured on an AMD 9950X3D. Older computers will be slower; that has not been measured.
+[/list]
+[h3]What happens to my walls if I remove the mod?[/h3]
+[list]
+[*] They go back to their vanilla looks with the same health. Nothing from this mod stays in the save.
 [/list]
 === 💬 Feedback
 [list]
@@ -34,6 +138,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b][url=https://discord.gg/Gur2V67]Discord[/url][/b]: please include
 [list]
 [*] Game mode (single player or multiplayer)
+[*] Which kind of wall, door or window; a screenshot helps
 [*] What happened and the steps
 [*] Error messages, if any
 [/list]
