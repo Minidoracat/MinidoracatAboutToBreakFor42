@@ -53,7 +53,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]What changes[/b]: single doors, fence gates, double gates and garage doors, both the ones you build and the ones on the map.
 [*] [b]Open doors[/b]: show their damage too.
-[*] [b]Holes in doors[/b]: on most single doors you can really see through them, zombies included. On log doors, fence gates, double gates and garage doors the holes are painted black.
+[*] [b]Holes in doors[/b]: on most single doors you can really see through them, zombies included. A closed sheet on the door still hides them, as in the base game. On log doors, fence gates, double gates and garage doors the holes are painted black.
 [*] [b]Garage doors[/b]: the most damaged section decides how the whole door looks.
 [*] [b]Double gates[/b]: each half goes by its own most damaged section.
 [/list]
@@ -126,7 +126,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [/list]
 [h3]Does it slow the game down?[/h3]
 [list]
-[*] With 400 walls and doors plus 100 windows, each game update takes 0.097 ms longer when everything is intact, and 0.265 ms longer when everything is nearly broken. At 60 frames per second, one frame has 16.7 ms.
+[*] With 400 walls and doors plus 100 windows, each game update takes 0.13 ms longer when everything is intact, and 0.35 ms longer when everything is nearly broken. At 60 frames per second, one frame has 16.7 ms.
 [*] Measured on an AMD 9950X3D. Older computers will be slower; that has not been measured.
 [/list]
 [h3]What happens to my walls if I remove the mod?[/h3]

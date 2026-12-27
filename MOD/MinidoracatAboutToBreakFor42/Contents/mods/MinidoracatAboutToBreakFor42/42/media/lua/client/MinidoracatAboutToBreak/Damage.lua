@@ -125,8 +125,12 @@ end
 -- ---------------------------------------------------------------- 洞後面的殭屍
 -- 玩家的視線被牆擋住，引擎每一格都把貼著牆的殭屍往透明拉（IsoPlayer.java:5764），洞裡就只看得到空地。
 -- 讓那幾隻保持不透明；有深度比對，牆沒破的地方照樣擋住，只有洞裡露得出來
+-- 門不能透視的時候：開著（沒東西擋，會整隻露出來）；門簾拉上（原版這時就看不到門後，IsoDoor.java:928。只有地圖上的門掛得了）
+local function shut(o)
+    return o:IsOpen() or instanceof(o, "IsoDoor") and o:HasCurtains() ~= nil and not o:isCurtainOpen()
+end
 local function peek(e, cell)
-    if e.k.door and not e.k.gone and e.o:IsOpen() then return false end -- 開著的門擋不住，會整隻露出來
+    if e.k.door and not e.k.gone and shut(e.o) then return false end
     local seen = false
     for _, p in ipairs(players) do
         if math.abs(e.x - p.x) < 15 and math.abs(e.y - p.y) < 15 then

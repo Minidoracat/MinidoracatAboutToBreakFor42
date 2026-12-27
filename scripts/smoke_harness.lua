@@ -124,10 +124,10 @@ local function boot(opt)
         isAttachedAnimSprite = function(s, v) for _, i in ipairs(s.att) do if i.n == v.n then return true end end; return false end,
         invalidateRenderChunkLevel = function(s) s.redraws = s.redraws + 1 end, isDoor = function(s) return s.door end,
         getSpriteModel = function() return Model{ name = "slot" } end,
-        IsOpen = function(s) return s.open end, isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h end }
+        IsOpen = function(s) return s.open end, HasCurtains = function(s) return s.cloth and s or nil end, isCurtainOpen = function(s) return s.cloth == "open" end, isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h end }
     G.methods = Obj
     function G.put(kind, tile, x, y, more)
-        local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, open = false, broken = false }
+        local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, open = false, cloth = false, broken = false }
         for k, v in pairs(more or {}) do o[k] = v end
         o = class(kind, Obj)(o)
         table.insert(o.sq.objs, o)
@@ -275,7 +275,11 @@ do
     check(worn(flat) ~= "" and next(zf.alpha) == nil, "洞是塗黑的門（MOD 的門）不透視")
     d.open = true; G.ticks(1); zd.alpha = {}; G.ticks(10)
     check(next(zd.alpha) == nil, "門開著時不硬把殭屍顯示出來")
-    d.open = false; d.h = 60; G.ticks(40); zd.alpha = {}; G.ticks(10)
+    d.open = false; d.cloth = "shut"; G.ticks(1); zd.alpha = {}; G.ticks(10)
+    check(next(zd.alpha) == nil, "門簾拉上時看不到門後")
+    d.cloth = "open"; G.ticks(10)
+    check(zd.alpha[0] == 1, "門簾拉開，又看得到門後")
+    d.cloth = false; d.h = 60; G.ticks(40); zd.alpha = {}; G.ticks(10)
     check(next(zd.alpha) == nil, "只裂開的門看不到後面")
     G.nodepth = true
     local b = G.put("IsoThumpable", "walls_interior_house_01_1", 104, 100, { h = 10 })
