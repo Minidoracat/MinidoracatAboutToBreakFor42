@@ -8,7 +8,7 @@ local Art, on = M.Art, M.on
 local PER_TICK, SQUARES, RADIUS = 50, 12, 14 -- 每 tick 看幾個物件、巡幾格；巡邏範圍（格）
 local known, list, cursor = {}, {}, 0 -- known[物件]＝狀態；list＝同一批物件的陣列，輪流看用
 local worn = {} -- 正在顯示破損的門
-local open = {} -- 真的有洞的牆
+local open = {} -- 真的有洞的牆和門
 M.worst = {} -- 快破的東西（牆、門、窗）-> 位置，小圖示用
 
 -- 分割畫面的每一位本機玩家
@@ -109,9 +109,10 @@ local function check(o, k)
     if k.door and k.st and not k.listed then
         k.listed = true
         worn[#worn + 1] = o
-    elseif k.hole and not k.listed then
-        k.listed = true
-        open[#open + 1] = { k = k, x = o:getX(), y = o:getY(), z = o:getZ(), n = o:getNorth(), left = 90 }
+    end
+    if k.hole and not k.peeked then
+        k.peeked = true
+        open[#open + 1] = { o = o, k = k, x = o:getX(), y = o:getY(), z = o:getZ(), n = o:getNorth(), left = 90 }
     end
 end
 
@@ -125,6 +126,7 @@ end
 -- 玩家的視線被牆擋住，引擎每一格都把貼著牆的殭屍往透明拉（IsoPlayer.java:5764），洞裡就只看得到空地。
 -- 讓那幾隻保持不透明；有深度比對，牆沒破的地方照樣擋住，只有洞裡露得出來
 local function peek(e, cell)
+    if e.k.door and not e.k.gone and e.o:IsOpen() then return false end -- 開著的門擋不住，會整隻露出來
     local seen = false
     for _, p in ipairs(players) do
         if math.abs(e.x - p.x) < 15 and math.abs(e.y - p.y) < 15 then
@@ -154,7 +156,7 @@ local function lookThrough()
             -- 牆剛倒的時候，斜後方那隻還站在玩家看不到的格子，馬上放手牠會在缺口裡淡掉。再看 90 個 tick，多半已經走進來了
             if e.k.gone then e.left = e.left - 1 elseif not e.k.hole then e.left = 0 end
             if e.left <= 0 then
-                e.k.listed = false
+                e.k.peeked = false
                 open[i] = open[#open]
                 open[#open] = nil
             else

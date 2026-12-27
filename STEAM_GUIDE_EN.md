@@ -53,6 +53,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]What changes[/b]: single doors, fence gates, double gates and garage doors, both the ones you build and the ones on the map.
 [*] [b]Open doors[/b]: show their damage too.
+[*] [b]Holes in doors[/b]: on most single doors you can really see through them, zombies included. On log doors, fence gates, double gates and garage doors the holes are painted black.
 [*] [b]Garage doors[/b]: the most damaged section decides how the whole door looks.
 [*] [b]Double gates[/b]: each half goes by its own most damaged section.
 [/list]

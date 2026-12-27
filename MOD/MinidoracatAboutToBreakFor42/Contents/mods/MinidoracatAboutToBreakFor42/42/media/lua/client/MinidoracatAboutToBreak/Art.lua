@@ -227,7 +227,7 @@ local function variant(x, y)
     return math.abs(x * 5 + y * 7 + math.floor(x / 3) + math.floor(y / 3) * 2) % 3 + 1
 end
 
--- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑、不挖。k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝牆上真的有洞
+-- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑、不挖。k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝真的有洞、看得穿
 function Art.wear(o, k, st, flat)
     local spr, north = o:getSprite(), o:getNorth()
     local name = spr and spr:getName()
@@ -235,6 +235,7 @@ function Art.wear(o, k, st, flat)
     local mine, hole, key, foot = nil, false, nil, nil
     if b and b.door then
         mine = modelled(o, name, b.door, st)
+        hole = mine and st == 2 and b.door.tex ~= "fences" -- 柵欄門只畫破損，沒有挖空
     elseif b then
         key = b.key .. "_" .. st
         if b.flat then
