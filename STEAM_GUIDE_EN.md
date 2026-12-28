@@ -9,6 +9,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
+[*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla; you just see it coming. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and glass doors".
 [*] [b]Saves[/b]: nothing is written to your save. Add or remove it at any time; without it, every wall, door and window is vanilla again.
 [/list]
 {{img:wall.gif}}
@@ -63,7 +64,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]What changes[/b]: windows that zombies can break, sliding glass doors and swinging glass doors.
 [*] [b]Shared health in multiplayer[/b]: in vanilla every player's computer keeps its own count, so the same window is damaged differently for each player. With this mod everyone uses the one kept by the server.
-[*] [b]Compared with vanilla[/b]: because it is shared, the number of hits a window takes in multiplayer is slightly different. Single player is the same as vanilla.
+[*] [b]Compared with vanilla[/b]: in vanilla, a player who leaves and comes back finds the window at full health again. Now the damage stays, so in multiplayer a window that has already been hit may break sooner than in vanilla. Single player is the same as vanilla.
 [*] [b]Joining late[/b]: you also see windows that were already cracked.
 [*] [b]Hitting a window with your own weapon[/b]: in multiplayer it breaks in one hit without cracking first, as in vanilla.
 [/list]
