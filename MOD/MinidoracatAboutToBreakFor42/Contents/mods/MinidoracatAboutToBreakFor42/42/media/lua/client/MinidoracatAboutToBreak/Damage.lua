@@ -93,13 +93,12 @@ local function condition(o, k)
     return c
 end
 
--- Viewpoint（第一、第三人稱 MOD）把牆畫成平面、不看深度圖，挖的洞會露出原本的牆，所以在它的視角裡洞改成塗黑
-local in3D = false
+local in3D = false -- 現在是 Viewpoint（第一、第三人稱 MOD）的視角：沒有挖空圖的牆，洞改成塗黑（Art.punched）
 local function check(o, k)
     local st = on[k.kind] and M.stage(condition(o, k)) or 0
     if st == 0 and not k.st then return end -- 絕大多數到這裡就結束
     -- 著火時換回原本的牆：燒毀後變成哪張焦圖記在圖塊上，向別的 MOD 的牆借不到，沒有的話牆會直接消失（IsoGridSquare.java:6280）
-    local flat = st == 2 and not k.door and (in3D or o:getSquare():haveFire())
+    local flat = st == 2 and not k.door and (in3D and not Art.punched(o:getSprite()) or o:getSquare():haveFire())
     -- 還是上次那個樣子就不重算。疊圖也要看：伺服器傳來更新時，引擎會把整串清掉、照伺服器的重掛（GameClient.java:983-1025），張數可能剛好一樣，所以也看我們那張還在不在
     if st == k.st and flat == k.flat and on.feet == k.feet and o:getSprite() == k.spr and o:getAttachedAnimSpriteCount() == k.count and (not k.mark or o:isAttachedAnimSprite(k.mark)) then return end
     Art.wear(o, k, st, flat)

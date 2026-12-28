@@ -136,7 +136,10 @@ local function borrow(slot, name)
     s:AddProperties(orig)
     s:getProperties():CreateKeySet() -- Clear 把鍵清單也清了；不重建，算格子屬性時文字屬性會漏（PropertyContainer.java:53-73）
     s:setTileType(orig:getTileType())
-    s:setSnowSprite(orig:getSnowSprite())
+    -- 雪天換哪張圖：引擎到第一次下雪才替原本的圖塊填上（ErosionIceQueen.java:39-48），先破洞、後下雪就會漏，所以照同一條規則自己填；不下雪時引擎不看它
+    local snow = orig:getProperties():get("SnowTile")
+    snow = snow and string.gsub(snow, "_0+(%d+)$", "_%1")
+    s:setSnowSprite(snow and getTexture(snow) and getSprite(snow) or nil) -- 查無此名時 getSprite 會造一個空的，牆在雪天就不見了，所以先看有沒有圖
     s:setName(name)
     -- setSpriteID 會連帶改「編號 -> 圖塊」對照表。遊戲那份在載入地圖的執行緒也會讀，所以在自己的管理員上改，不去動它
     ids = ids or IsoSpriteManager.new()
@@ -158,6 +161,16 @@ local function translucent(name)
     end
     return false
 end
+
+-- 第一、第三人稱 MOD Viewpoint 把牆畫成平面、不看深度圖，洞裡會露出原本的牆。可建造的牆在圖塊包裡另有三張挖成透明的牆面圖
+-- （<圖塊>_p1～3），裝了它才用；上漆、貼壁紙和別的 MOD 的牆沒有這種圖，在它的視角裡洞只能塗黑
+function Art.punched(spr)
+    return Viewpoint ~= nil and spr ~= nil and type(Index.walls[spr:getName()]) == "number"
+end
+-- 圖塊包的一頁第一次用到才從硬碟載，沒載完的牆引擎會整面跳過不畫，所以載入地圖前先叫一次；全部都在同一頁
+Events.OnLoadedTileDefinitions.Add(function()
+    if Viewpoint then getTexture("carpentry_02_81_p1") end
+end)
 
 -- 引擎畫牆時每一點都查深度圖，深度是 0 就不畫（著色器 tileWithDepth.frag 的 discard），牆上疊的東西用同一張深度圖、也跟著不畫。
 -- 所以換一張有洞的深度圖就是真的洞。格子用完、深度圖沒載到都回 false，照舊塗黑
@@ -181,7 +194,12 @@ local function holed(name, key, v, north)
         local assign = TileDepthTextureAssignmentManager.getInstance()
         assign:assignTileName("game", slot, tile)
         assign:assignDepthTextureToSprite("game", slot)
-        holes[id] = borrow(slot, name)
+        local s = borrow(slot, name)
+        if Art.punched(s) then
+            s:LoadSingleTexture(name .. "_p" .. v)
+            s:setSnowSprite(nil) -- Viewpoint 雪天會改用積雪的圖，那張沒有洞
+        end
+        holes[id] = s
     end
     return holes[id]
 end

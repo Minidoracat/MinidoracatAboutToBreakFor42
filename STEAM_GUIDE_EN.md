@@ -100,10 +100,10 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]Blood around windows[/b]: when a cracked window shatters, blood on that same piece of wall disappears with it.
 [*] [b]3D view with Project Viewpoint[/b]:
 [list]
-[*] Shows damage: doors, windows, fences and the front of walls.
-[*] Does not: the back of walls, which is what you see of the south and east walls from inside a house. The icons do not appear either.
-[*] Holes in walls are black; you cannot see through them. They are back to normal once you leave the 3D view.
-[*] Tested in single player only.
+[*] Doors, windows, fences and walls all show damage. You can see through the holes in walls you build, from the front and from the back.
+[*] The back of a wall (the south and east walls as seen from inside a house) shows holes but no cracks.
+[*] Holes in painted, wallpapered or modded walls are black, and their back shows nothing. They are back to normal once you leave the 3D view.
+[*] The icons do not appear. Tested in single player only.
 [/list]
 [/list]
 === ❓ FAQ

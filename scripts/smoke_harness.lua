@@ -7,6 +7,12 @@
 限制：這是標準 Lua，不是遊戲的 Kahlua；誤用 next、xpcall 之類由 scripts/verify_mod.py 掃，畫面與真的同步要實機測。
 ]]
 local ROOT = "MOD/MinidoracatAboutToBreakFor42/Contents/mods/MinidoracatAboutToBreakFor42/42/media/"
+local PACK
+do
+    local f = assert(io.open(ROOT .. "texturepacks/AboutToBreak.pack", "rb"))
+    PACK = f:read("a")
+    f:close()
+end
 local now = 5000000 -- 起始時間要夠大：遊戲的 getTimestampMs 本來就是大數
 local skew = 0 -- 電腦時間被往回調多少；伺服器的單調時鐘不受影響
 
@@ -34,8 +40,8 @@ local function f32(v) return (string.unpack("f", string.pack("f", v))) end -- �
 
 -- 圖塊屬性：只列情境用到的
 local PROPS = {
-    carpentry_02_81 = { WallN = true }, walls_interior_house_01_1 = { WallN = true, MaterialType = "Plaster" }, walls_interior_house_01_5 = { WallN = true },
-    walls_exterior_wooden_01_25 = { WallN = true }, walls_exterior_wooden_01_33 = { WallN = true, DoorWallN = true }, mod_low_wall_1 = { WallN = true, low = true },
+    carpentry_02_81 = { WallN = true, SnowTile = "object_snow_overlay_01_0177" }, walls_interior_house_01_1 = { WallN = true, MaterialType = "Plaster" }, walls_interior_house_01_5 = { WallN = true },
+    walls_exterior_wooden_01_25 = { WallN = true, SnowTile = "no_such_tile_1" }, walls_exterior_wooden_01_33 = { WallN = true, DoorWallN = true }, mod_low_wall_1 = { WallN = true, low = true },
     fixtures_doors_01_5 = { doorN = true }, fixtures_doors_01_7 = { doorW = true }, mod_door_1 = { doorN = true, Material = "Wood" },
     fixtures_doors_01_109 = { doorN = true }, fixtures_doors_01_111 = { doorN = true, open = true }, -- 打開的那張，旗標是引擎開機時補的（IsoWorld.java:1507-1512）
     mod_garage_1 = { GarageDoor = "2", WallN = true },
@@ -73,8 +79,14 @@ local function boot(opt)
         setRuntimeString = function(s, r) s.run = r end })
     local Sprite = class("Sprite", {
         getName = function(s) return s.n end, setName = function(s, n) s.n = n end, getID = function(s) return s.id end, getProperties = function(s) return s.p end,
-        LoadSingleTexture = function() end, AddProperties = function(s, o) for k, v in pairs(o.p.f) do s.p.f[k] = v end end,
-        getTileType = function() return "wall" end, setTileType = function() end, getSnowSprite = function() end, setSnowSprite = function() end,
+        LoadSingleTexture = function(s, n)
+            if n:find("_p%d$") then -- 圖塊包的一頁第一次有人要才開始載
+                assert(PACK:find(string.pack("<s4", n), 1, true), "圖塊包裡沒有這張圖：" .. n)
+                G.page = G.page or now + 40
+            end
+            s.tex, s.at = n, n:find("_p%d$") and G.page or 0
+        end, AddProperties = function(s, o) for k, v in pairs(o.p.f) do s.p.f[k] = v end end,
+        getTileType = function() return "wall" end, setTileType = function() end, setSnowSprite = function(s, w) s.snow = w and w.n or false end,
         getTextureForCurrentFrame = function(s)
             local b = s.p.f.doorN and { 68, 44, 50, 178 } or s.p.f.low and { 60, 98, 66, 128 } or { 60, 0, 66, 226 }
             return Tex{ b = b, at = rawget(s, "at") or 0 }
@@ -104,7 +116,10 @@ local function boot(opt)
     env.TileDepthTextureAssignmentManager = { getInstance = function() return class("T", { assignTileName = function(_, m, a) assert(m == "game" and a:find("^abouttobreak_")) end, assignDepthTextureToSprite = function(_, _, n) G.depth = n end })({}) end }
     env.Texture = { getSharedTexture = function(n) local f = assert(io.open(ROOT:gsub("media/$", "") .. n, "rb"), n); f:close() end }
     env.getScriptManager = function() return class("SM", { getSpriteModel = function(_, n) return Model{ name = n } end })({}) end
-    env.getTexture = function(n) return n end
+    env.getTexture = function(n)
+        if n:find("_p%d$") then G.page = G.page or now + 40 end
+        return not n:find("^no_such") and n or nil
+    end
 
     -- ------------------------------------------------------------ 世界
     local Square = class("Square", {
@@ -222,6 +237,8 @@ do
     check(at[41] == at[80] and at[40]:find("_h%d$") and at[40]:find("_f2") and at[39] == at[40], "41% 還是裂開、剛好 40% 破洞")
     check(w.spr ~= orig and w.spr.id == id and w.spr.n == orig.n and w.spr.p.keys and w.spr.p.f.WallN, "破洞的牆借了圖塊，但編號、名字、屬性和原本一樣（存檔不變）")
     check(G.borrowed:find("^abouttobreak_wall_01_"), "可建造的牆用固定配好的格子")
+    check(w.spr.tex == orig.n, "沒裝 Viewpoint：用原本的牆面圖，不多載挖空的")
+    check(w.spr.snow == false, "積雪的圖不存在就不掛，牆不會在雪天消失")
     G.set("feet", false)
     check(not worn(w):find("_f2"), "關掉牆腳立刻不見、洞還在")
     G.set("feet", true)
@@ -237,17 +254,43 @@ do
     w.sq.fire = true; G.ticks(40)
     check(w.spr == orig and worn(w) == "walls_exterior_wooden_01_25_2 walls_exterior_wooden_01_25_f2", "著火時換回原本的牆、改用塗黑的")
     w.sq.fire = false; G.ticks(40)
-    local view = true
-    G.env.Viewpoint = { Loot = { viewOn = function() return view end } }; G.ticks(40)
-    check(w.spr == orig and worn(w) == "walls_exterior_wooden_01_25_2 walls_exterior_wooden_01_25_f2", "Viewpoint 的 3D 視角裡洞改成塗黑")
-    view = false; G.ticks(40)
-    check(w.spr ~= orig and worn(w) == at[40], "切回原本的視角，洞又是真的")
+    check(w.spr ~= orig and worn(w) == at[40], "火滅了，洞又是真的")
     w.spr = G.env.getSprite("walls_interior_house_01_5"); G.ticks(40) -- 上漆
     check(w.spr.n == "walls_interior_house_01_5" and worn(w):find("std_wall_plaster_N_h%d"), "上漆後照新的牆面破，不會換回舊的")
     w.h = 100; G.ticks(40)
     check(w.spr == G.env.getSprite("walls_interior_house_01_5") and select(2, worn(w)) == 1 and worn(w) == "", "修好就乾淨，別人的疊圖還在")
     w.h = 10; G.ticks(40); G.set("walls", false)
     check(w.spr == G.env.getSprite("walls_interior_house_01_5") and worn(w) == "", "關掉牆的選項立刻還原")
+end
+
+print("Viewpoint 的 3D 視角：可建造的牆真的挖空，上漆的塗黑")
+do
+    local G = boot({})
+    local view = false
+    G.env.Viewpoint = { Loot = { viewOn = function() return view end } }
+    local own = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 101, 100, { h = 60 })
+    local late = G.put("IsoThumpable", "carpentry_02_81", 102, 100, { h = 10 })
+    local paint = G.put("IsoThumpable", "walls_interior_house_01_5", 103, 100, { h = 10 })
+    local orig, plaster = own.spr, paint.spr
+    G.fire("OnLoadedTileDefinitions"); G.ticks(3)
+    local entered = now
+    G.start(); G.ticks(40)
+    check(late.spr.tex:find("^carpentry_02_81_p%d$") and late.spr.at <= entered, "一進場就快破：挖空的圖進遊戲前就載好了，不會少一面牆")
+    check(late.spr.snow == false, "挖空的牆不帶積雪的圖：Viewpoint 雪天會改用那張、洞就不見")
+    check(own.spr == orig and worn(own):find("_1 "), "還只是裂開，牆面不換")
+    own.h = 40; G.ticks(1)
+    check(own.spr.tex:find("^walls_exterior_wooden_01_25_p%d$") and own.spr.id == orig.id, "破洞用圖塊包裡挖空的圖，編號和原本一樣")
+    local before = worn(own)
+    check(worn(paint):find("_h%d") and paint.spr.tex == plaster.n, "平常視角：上漆的牆照樣挖洞，用原本的牆面圖")
+    view = true; G.ticks(40)
+    check(own.spr ~= orig and worn(own) == before, "3D 視角裡可建造的牆，洞還是真的")
+    check(paint.spr == plaster and worn(paint):find("_2 ") and not worn(paint):find("_h%d"), "3D 視角裡上漆的牆，洞改成塗黑")
+    own.sq.fire = true; G.ticks(40)
+    check(own.spr == orig and worn(own):find("_2 "), "3D 視角裡著火，一樣換回原本的牆")
+    own.sq.fire, view = false, false; G.ticks(40)
+    check(own.spr ~= orig and worn(own) == before and worn(paint):find("_h%d"), "切回原本的視角，洞都是真的")
+    own.h = 100; G.ticks(40)
+    check(own.spr == orig and worn(own) == "", "修好就乾淨")
 end
 
 print("不支援的、圖沒載完、洞後的殭屍、借的格子用完")
@@ -260,6 +303,7 @@ do
     check(worn(frame) == "" and worn(low) == "", "門框與 MOD 的矮牆不畫")
     G.ticks(40)
     check(w.redraws == 2 and worn(w) ~= "", "兩張疊圖各自載完後叫引擎重畫一次")
+    check(w.spr.snow == "object_snow_overlay_01_177", "先破洞、後下雪：積雪的圖破洞時就填好")
     local z, far = G.zombie(103, 99), G.zombie(103, 97)
     G.ticks(10)
     check(z.alpha[0] == 1 and z.alpha[1] == 1 and next(far.alpha) == nil, "貼著破牆的殭屍對兩位分割畫面玩家都看得到，遠的不動")

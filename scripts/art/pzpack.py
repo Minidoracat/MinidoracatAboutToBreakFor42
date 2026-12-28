@@ -8,7 +8,7 @@ def _s(b, p):
     n, p = _i(b, p); return b[p:p + n].decode('utf8'), p + n
 
 def extract(pack, want):
-    """want(name)->bool；回 {name: 128x256（或原尺寸）RGBA 全圖}"""
+    """want(name)->bool；回 {name: 128x256（或原尺寸）RGBA 全圖}，原版裁切的範圍記在 info['rect']＝(ox, oy, w, h)"""
     b = open(PZ + 'texturepacks/' + pack, 'rb').read(); p = 0; ver = 0
     if b[:4] == b'PZPK': ver, p = _i(b, 4)
     pages, p = _i(b, p); out = {}
@@ -24,7 +24,7 @@ def extract(pack, want):
         if ent:
             im = Image.open(io.BytesIO(png)).convert('RGBA')
             for nm, (x, y, w, h, ox, oy, fw, fh) in ent:
-                full = Image.new('RGBA', (fw, fh)); full.paste(im.crop((x, y, x + w, y + h)), (ox, oy)); out[nm] = full
+                full = Image.new('RGBA', (fw, fh)); full.paste(im.crop((x, y, x + w, y + h)), (ox, oy)); full.info['rect'] = (ox, oy, w, h); out[nm] = full
     return out
 
 def tiledefs(fn='tile_definitions/newtiledefinitions.tiles'):
@@ -44,6 +44,16 @@ def tiledefs(fn='tile_definitions/newtiledefinitions.tiles'):
 
 def _w(v): return struct.pack('<i', v)
 def _ws(s): b = s.encode(); return _w(len(b)) + b
+
+def page(items):
+    """items：[(名字, 全圖, (ox, oy, w, h))]；裁好排成一頁（間隔 2 點，同原版），回 (圖, 各項)"""
+    x = y = row = 0; at = []
+    for name, im, (ox, oy, w, h) in sorted(items, key=lambda c: -c[2][3]):
+        if x + w > 2048: x, y, row = 0, y + row + 2, 0
+        at.append((im, (name, x, y, w, h, ox, oy, *im.size))); x += w + 2; row = max(row, h)
+    sheet = Image.new('RGBA', (2048, y + row))
+    for im, (_, x, y, w, h, ox, oy, *_) in at: sheet.paste(im.crop((ox, oy, ox + w, oy + h)), (x, y))
+    return sheet, [e for _, e in at]
 
 def write_pack(pages):
     """pages：[(頁名, 圖, [(名字, x, y, w, h, ox, oy, fw, fh), ...])]"""

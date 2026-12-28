@@ -33,7 +33,7 @@ When you step inside, the game lowers the walls in front of you, so you could no
 [b]Why do some walls never change?[/b] Walls that come with the map and cannot be broken by zombies have no health to show. Sandbags, barbed wire, pillars, door frames and window frames are not covered either.
 [b]What about barricaded doors and windows?[/b] Zombies hit the planks first, then the door or window behind them. The planks themselves do not show damage.
 [b]Does it work with Visible Door Damage?[/b] Yes. This mod then draws the doors that come with the map. To leave them to the other mod, turn off "Doors: show damage".
-[b]Does it work with the 3D view (Project Viewpoint)?[/b] Yes, tested in single player. Doors, windows, fences and the front of walls show damage; the back of walls does not, and there are no icons.
+[b]Does it work with the 3D view (Project Viewpoint)?[/b] Yes, tested in single player. Walls, doors and windows show damage, and you can see through the holes in walls you build. Holes in painted, wallpapered or modded walls are black, and the icons do not appear.
 
 [h2]➕ Also included[/h2]
 Damage shows on open doors too; painted and wallpapered walls crack as well; repaired or replaced pieces look like new; players who join late see windows that were already cracked; sliding and swinging glass doors count too.

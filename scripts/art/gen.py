@@ -95,15 +95,16 @@ def depth(name, face):
             a = np.array(SHEETS[ts].crop((i % 8 * 128, i // 8 * 256, i % 8 * 128 + 128, i // 8 * 256 + 256)))
             if a[..., 3].any(): return a
 
-HOLES, FEET = [], []                                 # [(圖名, 有洞的深度圖)]、有牆腳圖的圖名
+HOLES, FEET, CUTS = [], [], []                       # [(圖名, 有洞的深度圖)]、有牆腳圖的圖名、[(圖名, 挖成透明的牆面圖, 原版裁切的範圍)]
 def wall(key, im, mat, sd, face, tile, **kw):
-    """一種牆的整套：裂開、塗黑的洞、三款挖空的洞、牆腳。tile＝拿誰的深度圖當底"""
+    """一種牆的整套：裂開、塗黑的洞、三款挖空的洞、牆腳。tile＝拿誰的深度圖當底，也是可建造的牆的圖塊名：另做三張挖成透明的牆面圖 _p（Viewpoint 用）"""
     for st in (1, 2): save(overlay(im, mat, st, sd, **kw), f'{key}_{st}')
     for v in range(3):
         t = fence(im, mat, sd, v) if mat in ('bar', 'mesh') else overlay(im, mat, 2, sd, thru=True, var=v, **kw)
         d = depth(tile, face); cut = t[..., 4] > 127; d[cut] = 0; lost = ((t[..., 3] > 60) & (d[..., 3] == 0) & ~cut).sum()
         if lost > 40: print('  破損圖有', int(lost), '點落在深度圖外、不會畫出來：', key)
         save(t[..., :4], f'{key}_h{v + 1}'); HOLES.append((f'{key}_h{v + 1}', d))
+        if tile: a = np.array(im); a[cut] = 0; CUTS.append((f'{tile}_p{v + 1}', Image.fromarray(a, 'RGBA'), im.info['rect']))
     g = kw.get('g') or geo(np.array(im)[..., 3] > 40)
     if mat not in ('bar', 'mesh') and g[4] - g[3] > 150:       # 矮籬笆不會被切低
         FEET.append(key)
@@ -255,7 +256,8 @@ def write_tiles(T, D):
         for i, (_, d) in enumerate(part): s[i // 8 * 256:i // 8 * 256 + 256, i % 8 * 128:i % 8 * 128 + 128] = d
         Image.fromarray(s, 'RGBA').save(COMMON + f'depthmaps/DEPTH_abouttobreak_hole_{o // SHEET + 1:02d}.png', optimize=True)
     blank = [(f'abouttobreak_hole_{i // SHEET + 1:02d}_{i % SHEET}', 0, 0, 4, 4, 0, 0, 128, 256) for i in range(len(HOLES))]
-    open(MEDIA + 'texturepacks/AboutToBreak.pack', 'wb').write(pzpack.write_pack([('abouttobreak_hole', Image.new('RGBA', (8, 8)), blank)]))
+    # 挖空的牆面圖要放圖塊包：單獨的 PNG 沒有滑鼠點選的範圍（點不到牆），縮放、邊緣和受光也和原版的牆不同。自己一頁，沒人用到就不會載入
+    open(MEDIA + 'texturepacks/AboutToBreak.pack', 'wb').write(pzpack.write_pack([('abouttobreak_hole', Image.new('RGBA', (8, 8)), blank), ('abouttobreak_cut', *pzpack.page(CUTS))]))
     # cutN／cutW（切牆看的）、半透明標記、3D 模型都是圖塊的欄位，只有載入圖塊時能設（IsoWorld.java:746-1040），所以各備一組
     # 可建造的牆逐格固定配（連燒毀後變哪張焦圖一起）；其餘的牆執行時才從 n／w／nt／wt 借
     cut = lambda v: {c: '' for c, flag in (('cutN', 'DoorWallN'), ('cutW', 'DoorWallW')) if flag in v}
