@@ -8,11 +8,13 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 
 [h2]✨ Highlights[/h2]
 [h3]Walls and doors get holes you can see through[/h3]
+{{img:compare.jpg}}
+[i]Left: vanilla. Right: with this mod. Same health on both sides, only 20% left.[/i]
 They crack at 80% health and break open at 40%, and you can see the zombies on the other side. The wood, log, metal, brick, stone and plaster walls you build each break in their own way. Fences, single doors, fence gates, double gates and garage doors are covered too.
 
 [h3]Glass cracks all over before it shatters[/h3]
 {{img:window.gif}}
-Windows and glass doors alike. In multiplayer everyone shares the same health for each window, so you all see the same cracks.
+Windows, big storefront panes and glass doors alike. In multiplayer everyone shares the same health for each window, so you all see the same cracks.
 
 [h3]Know which wall is failing even from indoors[/h3]
 {{img:inside.gif}}

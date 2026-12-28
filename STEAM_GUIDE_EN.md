@@ -21,13 +21,15 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [/olist]
 === 🧰 What Cracks and Holes Mean
 {{img:row.gif}}
-[i]Left to right: brick wall, wooden wall, wooden door, window, stone wall, going from intact to cracked to nearly broken.[/i]
+[i]Left to right: brick wall, wooden wall, wooden door, storefront window, stone wall, going from intact to cracked to nearly broken.[/i]
 [table]
 [tr][th]Health left[/th][th]Walls, fences, doors[/th][th]Windows, glass doors[/th][/tr]
 [tr][td]Above 80%[/td][td]Same as vanilla[/td][td]Same as vanilla[/td][/tr]
 [tr][td]80% or less[/td][td]Cracked[/td][td]Cracked[/td][/tr]
 [tr][td]40% or less[/td][td]Holes you can see through[/td][td]Cracked all over, about to shatter[/td][/tr]
 [/table]
+{{img:compare.jpg}}
+[i]Left: vanilla. Right: with this mod. Same health on both sides, only 20% left.[/i]
 [h3]When you can still repair[/h3]
 [list]
 [*] [b]Where[/b]: the vanilla "Repair", under "Move Furniture" on the left sidebar. Tools, materials and skills are the same as in vanilla.
@@ -62,7 +64,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 {{img:window.gif}}
 [i]The glass cracks, then cracks all over, then shatters.[/i]
 [list]
-[*] [b]What changes[/b]: windows that zombies can break, sliding glass doors and swinging glass doors.
+[*] [b]What changes[/b]: windows that zombies can break, big storefront panes, sliding glass doors and swinging glass doors.
 [*] [b]Shared health in multiplayer[/b]: in vanilla every player's computer keeps its own count, so the same window is damaged differently for each player. With this mod everyone uses the one kept by the server.
 [*] [b]Compared with vanilla[/b]: in vanilla, a player who leaves and comes back finds the window at full health again. Now the damage stays, so in multiplayer a window that has already been hit may break sooner than in vanilla. Single player is the same as vanilla.
 [*] [b]Joining late[/b]: you also see windows that were already cracked.
