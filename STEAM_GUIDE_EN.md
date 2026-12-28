@@ -126,7 +126,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [/list]
 [h3]Does it slow the game down?[/h3]
 [list]
-[*] With 400 walls and doors plus 100 windows, each game update takes 0.13 ms longer when everything is intact, and 0.35 ms longer when everything is nearly broken. At 60 frames per second, one frame has 16.7 ms.
+[*] With 400 walls and doors plus 100 windows, each game update takes 0.10 to 0.13 ms longer when everything is intact, and 0.27 to 0.35 ms longer when everything is nearly broken (three runs on the same PC, slower when it was busy). At 60 frames per second, one frame has 16.7 ms.
 [*] Measured on an AMD 9950X3D. Older computers will be slower; that has not been measured.
 [/list]
 [h3]What happens to my walls if I remove the mod?[/h3]
