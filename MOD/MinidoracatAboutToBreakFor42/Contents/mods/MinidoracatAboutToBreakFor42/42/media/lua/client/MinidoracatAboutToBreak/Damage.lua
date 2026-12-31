@@ -164,15 +164,15 @@ local function rule()
     local v = getSandboxOptions():getOptionByName("MinidoracatAboutToBreak.ShootThrough"):getValue()
     if v == Art.shoot then return end
     Art.setShoot(v)
-    for _, o in ipairs(list) do -- 輪到的時候重看一次。輪到之前格子可能被旁邊的東西帶著重算過，所以連格子也再算一次
-        local k = known[o]
-        k.spr, k.stale = nil, true
+    for _, o in ipairs(list) do known[o].spr, known[o].stale = nil, true end
+    for _, o in ipairs(list) do -- 當場全部換完，不等輪到：圖塊的旗標已經改了，格子的紀錄還沒，這段時間棍棒打得過去。前面的會帶著旁邊的格子重算，所以全部標好才開始
+        if o:getObjectIndex() >= 0 then check(o, known[o]) end
     end
 end
 
 -- 棍棒、推、抓不能穿過洞：算打到誰之前先把洞收起來，下一次攻擊或下一個 tick 放回去。
 -- 牆多半已經有 SpearOnlyAttackThrough 擋著，但引擎只看雙方腳下那兩格（IsoGridSquare.java:642），拿長武器退一步、隔著中間那格就漏掉，所以附近的破牆也一起收
--- shortcut: 玩家自己打開引擎的 Threading.Animation（預設關）時，事件會晚一步才到，棍棒打得過門；原版預設打開時要改
+-- shortcut: 玩家自己打開引擎的 Threading.Animation（預設關）時，事件會晚一步才到，棍棒打得過門、退一步也打得過牆；原版預設打開時要改
 local dulled = false -- 收起來的牆 { 格子, 朝北 }
 local function sharpen()
     if not dulled then return end

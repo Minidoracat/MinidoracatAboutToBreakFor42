@@ -45,8 +45,8 @@ local PROPS = {
     fixtures_doors_01_5 = { doorN = true }, fixtures_doors_01_7 = { doorW = true }, mod_door_1 = { doorN = true, Material = "Wood" },
     fixtures_doors_01_109 = { doorN = true }, fixtures_doors_01_111 = { doorN = true, open = true }, -- 打開的那張，旗標是引擎開機時補的（IsoWorld.java:1507-1512）
     mod_garage_1 = { GarageDoor = "2", WallN = true },
-    carpentry_01_57 = { doorN = true }, carpentry_01_56 = { doorW = true }, walls_exterior_wooden_01_24 = { WallW = true }, carpentry_01_59 = { doorW = true, open = true }, fixtures_doors_01_53 = { doorN = true, doorTrans = "" },
-    fencing_01_57 = { WallN = true, transparentN = true, exterior = true },
+    carpentry_01_57 = { doorN = true }, carpentry_01_56 = { doorW = true }, walls_exterior_wooden_01_24 = { WallW = true }, carpentry_01_59 = { doorW = true, open = true }, fixtures_doors_01_17 = { doorN = true, doorTrans = "" }, fixtures_doors_01_53 = { doorN = true, MaterialType = "Metal_Large" },
+    fencing_01_57 = { WallN = true, transparentN = true, exterior = true }, fixtures_doors_fences_01_104 = { doorW = true, DoorWallW = true, DoubleDoor = "1" },
     walls_garage_01_3 = { GarageDoor = "1", WallN = true }, walls_garage_01_4 = { GarageDoor = "2", WallN = true }, walls_garage_01_5 = { GarageDoor = "3", WallN = true },
 }
 
@@ -123,7 +123,10 @@ local function boot(opt)
     end
     env.IsoSpriteManager = {
         instance = class("IsoSpriteManager", { getSprite = function(_, n) assert(n:find("^abouttobreak_")); G.borrowed = n; return env.getSprite(n) end })({}),
-        new = function() return class("IsoSpriteManager", { AddSprite = function(s, _, id) s.ids[id] = true end })({ ids = {} }) end }
+        new = function() return class("IsoSpriteManager", { AddSprite = function(s, n, id)
+            s.ids[id] = true
+            return Sprite{ n = "", id = id, tex = not opt.server and n, p = Props{ keys = false, f = {} } } -- 伺服器沒有貼圖（Texture.java:416）
+        end })({ ids = {} }) end }
     env.IsoSprite = { setSpriteID = function(m, id, s) assert(m ~= env.IsoSpriteManager.instance, "不能動遊戲的編號表"); assert(m.ids[s.id]); s.id = id end }
     env.TileGeometryManager = { getInstance = function() return class("TileGeometryManager", { getModIDs = function() return List{ a = { "game" } } end, getTileProperty = function() return nil end })({}) end }
     env.TileDepthTextureManager = { getInstance = function() return class("T", { getTextureFromTileName = function(_, n)
@@ -175,6 +178,12 @@ local function boot(opt)
         local a = o.sq
         local b = a:getAdjacentSquare(o.north and "N" or "W")
         return not a.blocked[b] and not b.blocked[a]
+    end
+    -- 兩邊的格子都擋住了沒。引擎從哪邊看過來就問哪邊，只擋一邊不算
+    function G.sealed(o)
+        local a = o.sq
+        local b = a:getAdjacentSquare(o.north and "N" or "W")
+        return a.blocked[b] == true and b.blocked[a] == true
     end
     local Obj = {
         getX = function(s) return s.sq.x end, getY = function(s) return s.sq.y end, getZ = function() return 0 end, getSquare = function(s) return s.sq end, getNorth = function(s) return s.north end,
@@ -253,7 +262,7 @@ local function boot(opt)
         end
         error("require 找不到：" .. n)
     end
-    for _, n in ipairs(opt.server and { "WindowServer" } or { "Options", "Art", "Damage", "Windows", "Icons" }) do env.require("MinidoracatAboutToBreak/" .. n) end
+    for _, n in ipairs(opt.server and { "WindowServer", "HoleServer" } or { "Options", "Art", "Damage", "Windows", "Icons" }) do env.require("MinidoracatAboutToBreak/" .. n) end
     function G.ticks(n, still) for _ = 1, n or 1 do now = now + (still and 0 or 16); fire("OnTick") end end
     function G.start() fire("OnGameStart"); G.ticks(1) end
     function G.set(k, v) G.options.boxes[k].v = v; G.options.apply() end
@@ -478,9 +487,11 @@ do
 
     local own = G.put("IsoThumpable", "carpentry_01_57", 101, 103, { h = 20, door = true })
     local map = G.put("IsoDoor", "carpentry_01_57", 103, 103, { h = 20 })
-    local glass = G.put("IsoThumpable", "fixtures_doors_01_53", 105, 103, { h = 20, door = true })
+    local glass = G.put("IsoThumpable", "fixtures_doors_01_17", 105, 103, { h = 20, door = true })
+    local metal = G.put("IsoThumpable", "fixtures_doors_01_53", 107, 101, { h = 20, door = true })
     G.ticks(120)
     check(G.clear(own) and own.spr.p.f.doorTrans and own.spr.id == G.env.getSprite("carpentry_01_57").id, "自己蓋的門破洞：過得去，編號不變")
+    check(G.clear(metal), "自己蓋的金屬門也過得去")
     check(map.spr ~= own.spr and not map.spr.p.f.doorTrans and map.spr.n == own.spr.n and map.spr ~= G.env.getSprite("carpentry_01_57"), "同一種圖塊的地圖門：有破洞的樣子，但還是過不去")
     -- 拿不同的東西打下去：push＝推人
     local function hit(class, weapon, push, x)
@@ -497,18 +508,19 @@ do
     n = G.recalcs
     hit("me", "bat")
     check(not G.clear(own) and G.clear(glass), "自己揮棍棒：那一刻門當作沒有洞；本來就有玻璃的門不動")
-    check(not G.clear(w) and G.clear(far) and w.spr.p.f.transparentN, "近處的破牆也一樣（退一步、隔著中間那格打也過不去），遠處的牆和共用的圖塊不動")
+    check(G.sealed(w) and G.clear(far) and w.spr.p.f.transparentN, "近處的破牆也一樣（退一步、隔著中間那格打也過不去），遠處的牆和共用的圖塊不動")
     hit("me", "gun")
     check(G.clear(own) and G.clear(w), "分割畫面：同一個 tick 裡前一位揮棍棒，後一位開槍照樣打得過去")
     hit("me", "gun", true)
-    check(not G.clear(own) and not G.clear(w), "手上拿著槍推人，也過不去")
+    check(not G.clear(own) and G.sealed(w), "手上拿著槍推人，也過不去")
     G.ticks(1)
     check(G.clear(own) and G.clear(w) and G.recalcs == n, "下一個 tick 放回來，不必整格重算")
     G.fire("GrappleGrabCollisionCheck", { class = "IsoPlayer", isLocalPlayer = function() return true end, getX = function() return 101.5 end, getY = function() return 100.5 end, getZ = function() return 0 end }, {})
-    check(not G.clear(own) and not G.clear(w), "抓人不管手上拿什麼都過不去")
+    check(not G.clear(own) and G.sealed(w), "抓人不管手上拿什麼都過不去")
     G.shoot = false; G.ticks(120)
     check(not own.spr.p.f.doorTrans and not G.clear(own), "剛好在揮的時候關掉沙盒選項，也不會把洞放回來")
     G.shoot = true; G.ticks(120)
+    check(G.clear(own) and G.clear(w), "再打開又過得去")
     own.spr = G.env.getSprite("carpentry_01_59"); own.sq:engine(); G.ticks(1)
     check(own.spr.p.f.doorTrans and own.spr.n == "carpentry_01_59", "打開門，馬上換成打開的破洞樣子")
     G.set("doors", false); G.ticks(60)
@@ -542,6 +554,93 @@ do
     local right = 0
     for _, c in ipairs(corners) do if G.clear(c[1]) and not G.clear(c[2]) then right = right + 1 end end
     check(right == 3, "打開選項的同時西牆剛好修好：同一格的北牆先重算，也不會讓西牆留著洞（" .. right .. "/3）")
+end
+
+print("中途切沙盒選項：第一個 tick 就全部換完，不等輪到")
+do
+    local G = boot({})
+    local all = {}
+    for i = 0, 299 do
+        all[#all + 1] = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 300 + i % 30, 200 + i // 30, { h = 10 })
+        G.fire("OnObjectAdded", all[#all])
+    end
+    local function count(f) local n = 0; for _, o in ipairs(all) do if f(o) then n = n + 1 end end; return n end
+    G.start(); G.ticks(40)
+    local before = count(G.clear)
+    G.shoot = false; G.ticks(1)
+    local shut = count(G.sealed)
+    G.shoot = true; G.ticks(1)
+    check(before == 300 and shut == 300 and count(G.clear) == 300, "300 面破牆：關掉的那個 tick 全部擋住（" .. shut .. "），打開的那個 tick 全部過得去（" .. count(G.clear) .. "）")
+end
+
+print("多人：伺服器那份的洞（殭屍歸別人的電腦管時，看不看得到你由伺服器決定）")
+do
+    -- 同一批東西，單機（客戶端程式）和伺服器各放一份，過不過得去要一樣
+    local function world(opt)
+        local G = boot(opt)
+        G.all = {}
+        local function put(kind, tile, more)
+            local n = #G.all
+            G.all[n + 1] = G.put(kind, tile, 93 + n % 5 * 3, 93 + n // 5 * 3, more)
+            G.fire("OnObjectAdded", G.all[n + 1])
+        end
+        for _, h in ipairs({ 41, 40 }) do
+            for _, t in ipairs({ "walls_exterior_wooden_01_25", "carpentry_02_81", "walls_interior_house_01_1", "fencing_01_57", "walls_exterior_wooden_01_33", "mod_open_wall" }) do put("IsoThumpable", t, { h = h }) end
+            put("IsoThumpable", "walls_exterior_wooden_01_24", { h = h, north = false })
+            for _, t in ipairs({ "carpentry_01_57", "fixtures_doors_01_53", "fixtures_doors_01_17", "mod_door_1", "fixtures_doors_fences_01_104" }) do put("IsoThumpable", t, { h = h, door = true, mates = {} }) end
+            put("IsoDoor", "carpentry_01_57", { h = h })
+        end
+        return G
+    end
+    local C, me = world({}), { getX = function() return 100.5 end, getY = function() return 100.5 end, getZ = function() return 0 end }
+    local S = world({ server = true, online = { me } })
+    C.start()
+    local function compare(text, ticks)
+        C.ticks(120); S.ticks(ticks or 15)
+        local bad, holes = {}, 0
+        for i, o in ipairs(C.all) do
+            if C.clear(o) then holes = holes + 1 end
+            if C.clear(o) ~= S.clear(S.all[i]) then bad[#bad + 1] = o.spr.n .. "@" .. o.h end
+        end
+        check(#bad == 0, text .. "：和客戶端一樣（" .. #C.all .. " 件裡 " .. holes .. " 件過得去" .. (#bad > 0 and "，不一樣的：" .. table.concat(bad, " ") or "") .. "）")
+        return holes
+    end
+    check(compare("剩四成", 15) > 6, "真的有東西過得去")
+    local function find(G, tile, kind) for _, o in ipairs(G.all) do if o.h == 40 and o.spr.n == tile and o.class == (kind or "IsoThumpable") then return o end end end
+    local W, P, D = "walls_exterior_wooden_01_25", "carpentry_02_81", "carpentry_01_57"
+    local w, d = find(S, W), find(S, D)
+    local touched = {}
+    for _, o in ipairs({ find(S, "fencing_01_57"), find(S, "mod_open_wall"), find(S, "fixtures_doors_01_17"), find(S, "mod_door_1"), find(S, "fixtures_doors_fences_01_104"), find(S, D, "IsoDoor") }) do
+        if o.spr ~= S.env.getSprite(o.spr.n) then touched[#touched + 1] = o.spr.n end
+    end
+    check(#touched == 0, "伺服器：本來就看得透的、沒有挖空的、地圖上的門都不動" .. table.concat(touched, " "))
+    local tile = S.env.getSprite(W)
+    check(w.spr ~= tile and w.spr.id == tile.id and w.spr.n == tile.n and w.spr.p.keys and not tile.p.f.transparentN, "伺服器：編號、名字和原本一樣（存檔不變），原本的圖塊沒被動到")
+    check(#S.sent == 0, "伺服器不為這個送封包")
+    local n = S.recalcs
+    S.ticks(60)
+    check(S.recalcs == n, "沒變化就不再重算")
+    for _, G in ipairs({ C, S }) do find(G, W).sq.fire = true end
+    S.ticks(1)
+    check(w.spr == tile and not S.clear(w), "伺服器：著火的那個 tick 就換回原本的牆，燒成的焦圖才對")
+    compare("著火")
+    for _, G in ipairs({ C, S }) do find(G, W).sq.fire = false; find(G, P).h = 100 end
+    compare("火滅了、另一面修好")
+    d.spr = S.env.getSprite("carpentry_01_59"); S.ticks(1)
+    check(d.spr.n == "carpentry_01_59" and d.spr.p.f.doorTrans, "伺服器：開門後下一個 tick 換成打開那張的複本")
+    d.spr = S.env.getSprite("carpentry_01_57")
+    for _, G in ipairs({ C, S }) do G.shoot = false end
+    S.ticks(1)
+    compare("關掉沙盒選項", 1)
+    local left = 0
+    for _, o in ipairs(S.all) do if o.spr ~= S.env.getSprite(o.spr.n) then left = left + 1 end end
+    check(left == 0, "關掉後伺服器全部用回原本的圖塊")
+    for _, G in ipairs({ C, S }) do G.shoot = true end
+    compare("再打開")
+    local gone = find(S, "walls_interior_house_01_1")
+    local kept = gone.spr
+    S.remove(gone); gone.h = 100; S.ticks(20)
+    check(gone.spr == kept and kept ~= S.env.getSprite(kept.n), "拆掉的不再碰（那一格可能已經換成別的座標）")
 end
 
 print("效能：每次更新問引擎幾件事（實機量毫秒，這裡防止又多問）")

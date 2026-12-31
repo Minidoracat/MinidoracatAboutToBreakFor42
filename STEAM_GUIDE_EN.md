@@ -10,7 +10,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
 [*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and glass doors".
-[*] [b]Saves[/b]: nothing is written to your save. Add or remove it at any time; without it, every wall, door and window is vanilla again.
+[*] [b]Saves[/b]: the walls, doors and windows in your save are not changed. Add or remove it at any time; without it, they all look vanilla again.
 [/list]
 {{img:wall.gif}}
 [i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
@@ -68,7 +68,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]Weapons[/b]: guns work. Knives and spears follow the vanilla rules for wire mesh. Bats, shoving and grabbing never reach a zombie behind the wall.
 [*] [b]They see you too[/b]: zombies notice you when you stand behind a hole. All they can do is keep pounding: they do not climb in and cannot bite you through it.
 [*] [b]Multiplayer[/b]: other players can see you and shoot you through the hole as well.
-[*] [b]While it burns[/b]: the hole turns black and stops bullets until the fire is out.
+[*] [b]While a wall burns[/b]: its hole turns black and stops bullets until the fire is out.
 [*] [b]Turning it off[/b]: when you start a new world, untick "Shoot through holes" under "About To Break" in the sandbox settings. In multiplayer the server decides, and an admin can change it in game. The holes stay, but bullets and the zombies' eyes no longer get through.
 [/list]
 === 🧰 Windows and Glass Doors
@@ -146,7 +146,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [/list]
 [h3]What happens to my walls if I remove the mod?[/h3]
 [list]
-[*] They go back to their vanilla looks with the same health. Nothing from this mod stays in the save.
+[*] They go back to their vanilla looks with the same health.
 [/list]
 === 💬 Feedback
 [list]

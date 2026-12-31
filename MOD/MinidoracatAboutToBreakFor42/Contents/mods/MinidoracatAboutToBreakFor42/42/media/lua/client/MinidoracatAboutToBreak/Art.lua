@@ -224,6 +224,7 @@ end)
 
 -- 引擎畫牆時每一點都查深度圖，深度是 0 就不畫（著色器 tileWithDepth.frag 的 discard），牆上疊的東西用同一張深度圖、也跟著不畫。
 -- 所以換一張有洞的深度圖就是真的洞。格子用完、深度圖沒載到都回 false，照舊塗黑
+-- shortcut: 格子用完的那台，那面牆也打不過去，和別台不一樣；要同一方向 86 種別的 MOD 的牆在同一次遊戲都破過洞才會發生，真的有人遇到再加格子
 local holes, used = {}, { n = 0, w = 0, nt = 0, wt = 0 }
 local function holed(name, key, v, north)
     local id = name .. ">" .. v

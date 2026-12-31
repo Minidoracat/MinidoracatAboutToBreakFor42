@@ -13,7 +13,7 @@
   door_<門貼圖名>_1、_2  3D 門的整張貼圖；door_fences_1、_2 是所有 3D 柵門共用的圖集
   glass_<窗圖塊>_1、_2   窗
   icon                   小圖示
-42/media/lua/client/MinidoracatAboutToBreak/Index.lua   對照表
+42/media/lua/shared/MinidoracatAboutToBreak/Index.lua   對照表
 42/media/AboutToBreak.tiles                 空圖塊：執行時借來當「有洞的牆」「破掉的門」
 42/media/texturepacks/AboutToBreak.pack     深度圖表的每一格放一張空白圖（引擎靠它算表有幾列，TileDepthTextures.getTilesetRows）
 common/media/depthmaps/DEPTH_abouttobreak_hole_XX.png   每格一面牆的深度圖，洞的地方是 0；著色器遇到 0 就不畫（tileWithDepth.frag）
@@ -314,7 +314,7 @@ def main():
         door_texture(tex, im, 'metal' if tex in METAL_DOORS else matof(T.get(next(k for k, v in D.items() if v == tex), {})))
     icon(); write_tiles(T, D)
     rows = lambda items: ''.join(f'        ["{k}"] = {v},\n' for k, v in items)
-    with open(MEDIA + 'lua/client/MinidoracatAboutToBreak/Index.lua', 'w', newline='\n') as f:
+    with open(MEDIA + 'lua/shared/MinidoracatAboutToBreak/Index.lua', 'w', newline='\n') as f:
         f.write('-- scripts/art/gen.py 產生，不要手改\n-- walls：有專用破損圖的圖塊（數字＝固定配給三款洞的三格空圖塊從哪格開始）；doors：3D 門圖塊 -> 破損貼圖與固定配給它的空圖塊（裂開用 slot，破洞用 slot + 1，玩家自己蓋的門破洞用 slot + 2）\n'
                 '-- glass：有裂痕圖的窗；holes：挖空的破損圖 -> 深度圖表的哪一格；feet：有牆腳圖的\nrequire "MinidoracatAboutToBreak/Core"\n\nMinidoracatAboutToBreak.Index = {\n'
                 f'    holeSlots = {HOLE_SLOTS},\n    flatSlots = {FLAT_SLOTS},\n'
