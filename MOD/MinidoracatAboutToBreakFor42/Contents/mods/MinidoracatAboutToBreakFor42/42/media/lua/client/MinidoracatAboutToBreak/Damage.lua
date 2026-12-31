@@ -187,8 +187,8 @@ local function dull(chr)
     Art.doorHoles(false)
     dulled = dulled or {}
     local cell, x, y, z = getCell(), math.floor(chr:getX()) - 2, math.floor(chr:getY()) - 2, math.floor(chr:getZ())
-    for i = 0, 24 do
-        local sq = cell:getGridSquare(x + i % 5, y + math.floor(i / 5), z)
+    for i = 0, 35 do -- 往北、往西兩格，往南、往東三格：牆在格子的北邊和西邊，站在格子邊緣時第三格的牆只差兩格多；原版最長打 1.96 格，撲過來的再加 0.2（IsoGameCharacter.java:6322）
+        local sq = cell:getGridSquare(x + i % 6, y + math.floor(i / 6), z)
         local objs = sq and sq:getSpecialObjects()
         for n = 0, (objs and objs:size() or 0) - 1 do
             local o = objs:get(n)

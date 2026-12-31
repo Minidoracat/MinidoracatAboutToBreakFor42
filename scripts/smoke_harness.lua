@@ -508,6 +508,13 @@ do
     hit("me", "bat")
     check(not G.clear(own) and G.clear(glass), "自己揮棍棒：那一刻門當作沒有洞；本來就有玻璃的門不動")
     check(G.sealed(w) and G.clear(far) and w.spr.p.f.transparentN, "近處的破牆也一樣（退一步、隔著中間那格打也過不去），遠處的牆和共用的圖塊不動")
+    local edge = G.put("IsoThumpable", "walls_exterior_wooden_01_24", 109, 101, { h = 10, north = false })
+    G.ticks(120)
+    local was = G.clear(edge)
+    hit("me", "bat", false, 106.99)
+    check(was and G.sealed(edge), "站在格子邊緣，往東兩格多的破牆也收起來")
+    n = G.recalcs
+    hit("me", "bat")
     hit("me", "gun")
     check(G.clear(own) and G.clear(w), "分割畫面：同一個 tick 裡前一位揮棍棒，後一位開槍照樣打得過去")
     hit("me", "gun", true)
