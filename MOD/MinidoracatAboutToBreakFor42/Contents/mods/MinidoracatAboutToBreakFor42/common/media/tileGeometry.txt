@@ -5747,6 +5747,78 @@ tileGeometry
 
         tile
         {
+            xy = 0x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
             xy = 0x6,
             properties
             {
@@ -5819,7 +5891,7 @@ tileGeometry
 
         tile
         {
-            xy = 4x25,
+            xy = 0x7,
             properties
             {
                 Translucent = true,
@@ -5828,7 +5900,7 @@ tileGeometry
 
         tile
         {
-            xy = 5x25,
+            xy = 1x7,
             properties
             {
                 Translucent = true,
@@ -5837,7 +5909,7 @@ tileGeometry
 
         tile
         {
-            xy = 6x25,
+            xy = 2x7,
             properties
             {
                 Translucent = true,
@@ -5846,7 +5918,7 @@ tileGeometry
 
         tile
         {
-            xy = 7x25,
+            xy = 3x7,
             properties
             {
                 Translucent = true,
@@ -5855,7 +5927,7 @@ tileGeometry
 
         tile
         {
-            xy = 6x30,
+            xy = 0x9,
             properties
             {
                 Translucent = true,
@@ -5864,7 +5936,7 @@ tileGeometry
 
         tile
         {
-            xy = 7x30,
+            xy = 1x9,
             properties
             {
                 Translucent = true,
@@ -5873,7 +5945,7 @@ tileGeometry
 
         tile
         {
-            xy = 0x31,
+            xy = 2x9,
             properties
             {
                 Translucent = true,
@@ -5882,7 +5954,7 @@ tileGeometry
 
         tile
         {
-            xy = 1x31,
+            xy = 3x9,
             properties
             {
                 Translucent = true,
@@ -5891,7 +5963,7 @@ tileGeometry
 
         tile
         {
-            xy = 2x31,
+            xy = 4x9,
             properties
             {
                 Translucent = true,
@@ -5900,7 +5972,7 @@ tileGeometry
 
         tile
         {
-            xy = 3x31,
+            xy = 5x9,
             properties
             {
                 Translucent = true,
@@ -5909,7 +5981,7 @@ tileGeometry
 
         tile
         {
-            xy = 4x31,
+            xy = 6x9,
             properties
             {
                 Translucent = true,
@@ -5918,7 +5990,7 @@ tileGeometry
 
         tile
         {
-            xy = 5x31,
+            xy = 7x9,
             properties
             {
                 Translucent = true,
@@ -5927,7 +5999,7 @@ tileGeometry
 
         tile
         {
-            xy = 6x31,
+            xy = 0x10,
             properties
             {
                 Translucent = true,
@@ -5936,7 +6008,7 @@ tileGeometry
 
         tile
         {
-            xy = 7x31,
+            xy = 1x10,
             properties
             {
                 Translucent = true,
@@ -5945,7 +6017,7 @@ tileGeometry
 
         tile
         {
-            xy = 0x32,
+            xy = 2x10,
             properties
             {
                 Translucent = true,
@@ -5954,241 +6026,7 @@ tileGeometry
 
         tile
         {
-            xy = 1x32,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x32,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x32,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x32,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x32,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x35,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x36,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x37,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x38,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x38,
+            xy = 3x10,
             properties
             {
                 Translucent = true,
@@ -6243,519 +6081,6 @@ tileGeometry
         tile
         {
             xy = 7x38,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x39,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x40,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x41,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x42,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x43,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x44,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x45,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x46,
             properties
             {
                 Translucent = true,
@@ -6980,249 +6305,6 @@ tileGeometry
 
         tile
         {
-            xy = 1x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x49,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x50,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 4x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 5x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 6x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 7x51,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x52,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x52,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x52,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 3x52,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
             xy = 4x52,
             properties
             {
@@ -7323,33 +6405,6 @@ tileGeometry
         tile
         {
             xy = 7x53,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x54,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x54,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 2x54,
             properties
             {
                 Translucent = true,
@@ -7466,33 +6521,6 @@ tileGeometry
 
         tile
         {
-            xy = 7x55,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 0x56,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
-            xy = 1x56,
-            properties
-            {
-                Translucent = true,
-            }
-        }
-
-        tile
-        {
             xy = 2x56,
             properties
             {
@@ -7544,11 +6572,2062 @@ tileGeometry
                 Translucent = true,
             }
         }
+
+        tile
+        {
+            xy = 0x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x57,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x58,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x59,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x60,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x61,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x62,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x63,
+            properties
+            {
+                Translucent = true,
+            }
+        }
     }
 
     tileset
     {
         name = abouttobreak_door_02,
 
+        tile
+        {
+            xy = 0x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x0,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x1,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x2,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x3,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x4,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x5,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x6,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x7,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x8,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x9,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x10,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x11,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x12,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x13,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x14,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x15,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x16,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x17,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x18,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x19,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 4x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 5x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 6x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 7x20,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 0x21,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 1x21,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 2x21,
+            properties
+            {
+                Translucent = true,
+            }
+        }
+
+        tile
+        {
+            xy = 3x21,
+            properties
+            {
+                Translucent = true,
+            }
+        }
     }
 }
