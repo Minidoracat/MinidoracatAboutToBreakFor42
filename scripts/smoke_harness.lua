@@ -51,7 +51,7 @@ local PROPS = {
 }
 
 local function boot(opt)
-    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, recalcs = 0, lights = 0 }
+    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, recalcs = 0, lights = 0, slots = {} }
     local env = setmetatable({}, { __index = _G })
     G.env = env
     local function fire(n, ...) for _, f in ipairs({ table.unpack(G.events[n] or {}) }) do f(...) end end
@@ -122,10 +122,9 @@ local function boot(opt)
         return sprites[n]
     end
     env.IsoSpriteManager = {
-        instance = class("IsoSpriteManager", { getSprite = function(_, n) assert(n:find("^abouttobreak_")); G.borrowed = n; return env.getSprite(n) end })({}),
+        instance = class("IsoSpriteManager", { getSprite = function(_, n) assert(n:find("^abouttobreak_")); G.borrowed = n; local s = env.getSprite(n); G.slots[s] = n; return s end })({}),
         new = function() return class("IsoSpriteManager", { AddSprite = function(s, n, id)
             s.ids[id] = true
-            return Sprite{ n = "", id = id, tex = not opt.server and n, p = Props{ keys = false, f = {} } } -- 伺服器沒有貼圖（Texture.java:416）
         end })({ ids = {} }) end }
     env.IsoSprite = { setSpriteID = function(m, id, s) assert(m ~= env.IsoSpriteManager.instance, "不能動遊戲的編號表"); assert(m.ids[s.id]); s.id = id end }
     env.TileGeometryManager = { getInstance = function() return class("TileGeometryManager", { getModIDs = function() return List{ a = { "game" } } end, getTileProperty = function() return nil end })({}) end }
@@ -144,8 +143,8 @@ local function boot(opt)
     -- ------------------------------------------------------------ 世界
     local Square = class("Square", {
         getObjects = function(s) return List{ a = s.objs } end, getSpecialObjects = function(s) return List{ a = s.objs } end, getMovingObjects = function(s) return List{ a = s.moving } end,
-        haveFire = function(s) return s.fire end, getPlayerCutawayFlag = function(s) return s.cut end,
-        RecalcAllWithNeighbours = function(s, all) assert(all == true); G.recalcs = G.recalcs + 1; s:engine() end,
+        haveFire = function(s) assert(not s.gone, "離場中的格子不能碰"); return s.fire end, getChunk = function(s) return not s.gone and s or nil end, getPlayerCutawayFlag = function(s) return s.cut end,
+        RecalcAllWithNeighbours = function(s, all) assert(all == true); assert(not s.gone, "離場中的格子不能重算"); G.recalcs = G.recalcs + 1; s:engine() end,
         getProperties = function(s) return s.p end,
         getAdjacentSquare = function(s, d) return G.square(s.x - (d == "W" and 1 or 0), s.y - (d == "N" and 1 or 0)) end,
         -- 格子的旗標＝當下每個物件的圖塊加起來（IsoGridSquare.java:7216）；之後圖塊再變也不會自己更新
@@ -169,12 +168,12 @@ local function boot(opt)
         end })
     function G.square(x, y)
         local k = x .. "," .. y
-        G.squares[k] = G.squares[k] or Square{ x = x, y = y, objs = {}, moving = {}, fire = false, cut = 0, p = Props{ keys = true, f = {} }, blocked = {} }
+        G.squares[k] = G.squares[k] or Square{ x = x, y = y, objs = {}, moving = {}, fire = false, gone = false, cut = 0, p = Props{ keys = true, f = {} }, blocked = {} }
         return G.squares[k]
     end
     -- 視線、子彈過不過得去這個東西。關著的門每次直接看圖塊（IsoThumpable.java:951）；地圖上的門不管怎樣都擋子彈（CombatManager.java:2092）
     function G.clear(o)
-        if o.spr.p.f.doorN or o.spr.p.f.doorW and not o.spr.p.f.open then return o.class ~= "IsoDoor" and o.spr.p.f.doorTrans ~= nil end
+        if (o.spr.p.f.doorN or o.spr.p.f.doorW) and not o.spr.p.f.open then return o.class ~= "IsoDoor" and o.spr.p.f.doorTrans ~= nil end
         local a = o.sq
         local b = a:getAdjacentSquare(o.north and "N" or "W")
         return not a.blocked[b] and not b.blocked[a]
@@ -592,11 +591,11 @@ do
         end
         return G
     end
-    local C, me = world({}), { getX = function() return 100.5 end, getY = function() return 100.5 end, getZ = function() return 0 end }
+    local C, me = world({}), { getX = function() return 85.5 end, getY = function() return 100.5 end, getZ = function() return 0 end } -- 離東西 8～20 格：殭屍最遠看 20 格
     local S = world({ server = true, online = { me } })
     C.start()
     local function compare(text, ticks)
-        C.ticks(120); S.ticks(ticks or 15)
+        C.ticks(120); S.ticks(ticks or 45)
         local bad, holes = {}, 0
         for i, o in ipairs(C.all) do
             if C.clear(o) then holes = holes + 1 end
@@ -605,7 +604,7 @@ do
         check(#bad == 0, text .. "：和客戶端一樣（" .. #C.all .. " 件裡 " .. holes .. " 件過得去" .. (#bad > 0 and "，不一樣的：" .. table.concat(bad, " ") or "") .. "）")
         return holes
     end
-    check(compare("剩四成", 15) > 6, "真的有東西過得去")
+    check(compare("剩四成") > 6, "真的有東西過得去")
     local function find(G, tile, kind) for _, o in ipairs(G.all) do if o.h == 40 and o.spr.n == tile and o.class == (kind or "IsoThumpable") then return o end end end
     local W, P, D = "walls_exterior_wooden_01_25", "carpentry_02_81", "carpentry_01_57"
     local w, d = find(S, W), find(S, D)
@@ -616,6 +615,9 @@ do
     check(#touched == 0, "伺服器：本來就看得透的、沒有挖空的、地圖上的門都不動" .. table.concat(touched, " "))
     local tile = S.env.getSprite(W)
     check(w.spr ~= tile and w.spr.id == tile.id and w.spr.n == tile.n and w.spr.p.keys and not tile.p.f.transparentN, "伺服器：編號、名字和原本一樣（存檔不變），原本的圖塊沒被動到")
+    local slots, bad = { [W] = "abouttobreak_wall_01_", [P] = "abouttobreak_wall_01_", walls_interior_house_01_1 = "abouttobreak_n_01_", [D] = "abouttobreak_door_0" }, {}
+    for t, pre in pairs(slots) do if not S.slots[find(S, t).spr]:find("^" .. pre) then bad[#bad + 1] = t end end
+    check(#bad == 0, "伺服器：借的是標好方向的空圖塊，引擎拆牆、燒牆時還認得它是牆" .. table.concat(bad, " "))
     check(#S.sent == 0, "伺服器不為這個送封包")
     local n = S.recalcs
     S.ticks(60)
@@ -639,8 +641,16 @@ do
     compare("再打開")
     local gone = find(S, "walls_interior_house_01_1")
     local kept = gone.spr
-    S.remove(gone); gone.h = 100; S.ticks(20)
+    S.remove(gone); gone.h = 100; S.ticks(45)
     check(gone.spr == kept and kept ~= S.env.getSprite(kept.n), "拆掉的不再碰（那一格可能已經換成別的座標）")
+    -- 整塊地離場：chunk 先斷開，格子裡的東西晚一點才清掉（ServerMap.java:997），這中間切選項也不能碰
+    for who, G in pairs({ ["客戶端"] = C, ["伺服器"] = S }) do
+        local o = find(G, W)
+        local hole = o.spr
+        o.sq.gone, G.shoot = true, false
+        G.ticks(45)
+        check(hole ~= G.env.getSprite(W) and o.spr == hole and not G.clear(find(G, D)), who .. "：離場中的牆不碰，其他的照換")
+    end
 end
 
 print("效能：每次更新問引擎幾件事（實機量毫秒，這裡防止又多問）")

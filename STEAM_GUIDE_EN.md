@@ -9,7 +9,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
-[*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and glass doors".
+[*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and Glass Doors".
 [*] [b]Saves[/b]: the walls, doors and windows in your save are not changed. Add or remove it at any time; without it, they all look vanilla again.
 [/list]
 {{img:wall.gif}}
@@ -123,6 +123,13 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] No. Nothing about the strength of walls, doors or zombies is changed, and a wall with holes is just as tough.
 [*] Windows in multiplayer are the one exception, see "Windows and Glass Doors".
+[/list]
+[h3]Can I shoot a wall or door down?[/h3]
+[list]
+[*] Yes, exactly as in vanilla; this mod does not change it. You have to stand on the tile right next to it, and the shot must not hit a person or a zombie. From farther away it takes no damage.
+[*] A pistol or rifle takes 5 health per shot, a shotgun 30. For a wooden wall with 450 health, a shotgun needs about 9 shots to open a hole and 15 to bring it down; a pistol needs 54 just for the hole.
+[*] The material only decides how much health there is. It does not make bullets go through more easily. Walls that come with the map cannot be broken.
+[*] Windows break in one shot from any distance.
 [/list]
 [h3]It was hit. Why does it look the same?[/h3]
 [list]

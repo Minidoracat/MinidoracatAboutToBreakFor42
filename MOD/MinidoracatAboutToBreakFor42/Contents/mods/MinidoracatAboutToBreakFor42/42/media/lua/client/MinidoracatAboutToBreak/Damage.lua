@@ -106,8 +106,10 @@ local function check(o, k)
     local st = M.stage(condition(o, k))
     if not on[k.kind] and not (st == 2 and Art.shoot and passable(o)) then st = 0 end -- 關掉外觀的人，打得過去的洞還是要看得到
     if st == 0 and not k.st then return end -- 絕大多數到這裡就結束
+    local sq = o:getSquare()
+    if not sq:getChunk() then return end -- 整塊地正在離場：引擎先斷開 chunk，格子裡的東西晚一點才由背景執行緒清掉（IsoChunk.java:3289-3291），中間不能再換圖塊、重算
     -- 著火時換回原本的牆：燒毀後變成哪張焦圖記在圖塊上，向別的 MOD 的牆借不到，沒有的話牆會直接消失（IsoGridSquare.java:6280）
-    local flat = st == 2 and not k.door and (o:getSquare():haveFire() and "fire" or in3D and not Art.punched(o:getSprite()) and "dark") or false
+    local flat = st == 2 and not k.door and (sq:haveFire() and "fire" or in3D and not Art.punched(o:getSprite()) and "dark") or false
     -- 還是上次那個樣子就不重算。疊圖也要看：伺服器傳來更新時，引擎會把整串清掉、照伺服器的重掛（GameClient.java:983-1025），張數可能剛好一樣，所以也看我們那張還在不在
     if st == k.st and flat == k.flat and on.feet == k.feet and o:getSprite() == k.spr and o:getAttachedAnimSpriteCount() == k.count and (not k.mark or o:isAttachedAnimSprite(k.mark)) then return end
     Art.wear(o, k, st, flat)

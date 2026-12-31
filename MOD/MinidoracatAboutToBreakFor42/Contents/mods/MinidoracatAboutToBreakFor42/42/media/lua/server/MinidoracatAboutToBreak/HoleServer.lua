@@ -6,38 +6,40 @@ if not isServer() then return end
 local M = MinidoracatAboutToBreak
 local Index = M.Index
 
-local RADIUS, SQUARES = 10, 30 -- 巡每位玩家周圍幾格、每 tick 巡幾格（伺服器一秒 10 tick，約 1.5 秒巡完）
+local RADIUS, SQUARES = 20, 40 -- 巡每位玩家周圍幾格（殭屍最遠看 20 格，IsoZombie.java:5430）、每 tick 巡幾格（伺服器一秒 10 tick，約 4 秒巡完）
+local SIDE = 2 * RADIUS + 1
 
--- 這種圖塊破洞後要加哪個旗標；不會破出洞、本來就看得透的回 nil。
+-- 這種圖塊破洞後借哪一格空圖塊、加哪個旗標；不會破出洞、本來就看得透的回 nil。
 -- 和客戶端 Art.lua 的 choose 同一套，只差別的 MOD 的牆：這裡沒有貼圖，量不了形狀，一律當整面牆
-local function flagFor(name, p)
-    local f
-    local door = Index.doors[name]
+local used = { n = 0, w = 0 }
+local function pick(name, p)
+    local door, own = Index.doors[name], Index.walls[name]
     if door then
-        f = door.tex ~= "fences" and "doorTrans" or nil
-    elseif not Index.walls[name] and (p:has(IsoFlagType.open) or p:has(IsoFlagType.WindowN) or p:has(IsoFlagType.WindowW) or p:has(IsoFlagType.DoorWallN) or p:has(IsoFlagType.DoorWallW)) then
-        return nil
-    elseif p:has(IsoFlagType.WallN) ~= p:has(IsoFlagType.WallW) and not (p:has("GarageDoor") or p:has("DoubleDoor") or p:has("SpriteGridPos"))
-        and (not Index.walls[name] or Index.holes[name .. "_h1"]) then
-        f = p:has(IsoFlagType.WallN) and IsoFlagType.transparentN or IsoFlagType.transparentW
+        if door.tex == "fences" or p:has("doorTrans") then return nil end
+        return M.doorTile(door.slot + 2), "doorTrans"
     end
-    return f and not p:has(f) and f or nil
+    local north = p:has(IsoFlagType.WallN)
+    local f = north and IsoFlagType.transparentN or IsoFlagType.transparentW
+    if north == p:has(IsoFlagType.WallW) or p:has(f) or p:has("GarageDoor") or p:has("DoubleDoor") or p:has("SpriteGridPos") then return nil end
+    if own then
+        if Index.holes[name .. "_h1"] then return "abouttobreak_wall_01_" .. own, f end
+        return nil
+    end
+    if p:has(IsoFlagType.open) or p:has(IsoFlagType.WindowN) or p:has(IsoFlagType.WindowW) or p:has(IsoFlagType.DoorWallN) or p:has(IsoFlagType.DoorWallW) then return nil end
+    local s = north and "n" or "w"
+    if used[s] >= Index.holeSlots then return nil end
+    used[s] = used[s] + 1
+    return "abouttobreak_" .. s .. "_01_" .. used[s] - 1, f
 end
 
--- 看得透的複本：名字、編號、屬性都和原本一樣，只多一個旗標。存檔和傳給玩家的都是編號，所以兩邊都還是原本那塊
-local copies = {} -- 圖塊名 -> { s＝複本, door }，false＝不支援
-local function copy(name, orig)
+local copies = {} -- 圖塊名 -> { s＝看得透的複本, door }，false＝不支援
+local function copy(name, spr)
     if copies[name] == nil then
         copies[name] = false
-        local f = flagFor(name, orig:getProperties())
-        if f then
-            local s = IsoSpriteManager.new():AddSprite(name, orig:getID()) -- 自己的管理員：不動遊戲的編號對照表
-            local p = s:getProperties()
-            s:setName(name)
-            s:setTileType(orig:getTileType())
-            s:AddProperties(orig)
-            if f == "doorTrans" then p:set(f, "") else p:set(f) end
-            p:CreateKeySet() -- 沒有鍵清單，算格子屬性時文字屬性會漏（PropertyContainer.java:53-73）
+        local slot, f = pick(name, spr:getProperties())
+        if slot then
+            local s = M.borrow(slot, name)
+            if f == "doorTrans" then s:getProperties():set(f, "") else s:getProperties():set(f) end
             copies[name] = { s = s, door = f == "doorTrans" }
         end
     end
@@ -59,26 +61,26 @@ local function update(o, on)
 end
 
 local open, listed, at = {}, {}, 0 -- 有洞的物件；同一批，查有沒有；巡到第幾格
-local function tick()
+function M.updateHoles()
     local on = getSandboxOptions():getOptionByName("MinidoracatAboutToBreak.ShootThrough"):getValue()
-    for i = #open, 1, -1 do -- 修好、著火、開關門、關掉選項、拆掉
+    for i = #open, 1, -1 do -- 修好、著火、開關門、關掉選項、拆掉；整塊地離場時 chunk 先斷開、格子裡的東西晚一點才清（ServerMap.java:997），中間不能碰
         local o = open[i]
-        if o:getObjectIndex() < 0 or not update(o, on) then
+        if o:getObjectIndex() < 0 or not o:getSquare():getChunk() or not update(o, on) then
             listed[o] = nil
             open[i] = open[#open]
             open[#open] = nil
         end
     end
     if not on then return end
-    local ps, cell, side = getOnlinePlayers(), getCell(), 2 * RADIUS + 1
-    for _ = 1, SQUARES do
-        at = (at + 1) % (side * side)
-        for i = 0, ps:size() - 1 do
-            local p = ps:get(i)
-            local sq = cell:getGridSquare(math.floor(p:getX()) - RADIUS + at % side, math.floor(p:getY()) - RADIUS + math.floor(at / side), math.floor(p:getZ()))
+    local ps, cell = getOnlinePlayers(), getCell()
+    for i = 0, ps:size() - 1 do
+        local p = ps:get(i)
+        local x, y, z = math.floor(p:getX()) - RADIUS, math.floor(p:getY()) - RADIUS, math.floor(p:getZ())
+        for n = at, at + SQUARES - 1 do
+            local sq = cell:getGridSquare(x + n % SIDE, y + math.floor(n / SIDE) % SIDE, z)
             local objs = sq and sq:getSpecialObjects()
-            for n = 0, (objs and objs:size() or 0) - 1 do
-                local o = objs:get(n)
+            for k = 0, (objs and objs:size() or 0) - 1 do
+                local o = objs:get(k)
                 if instanceof(o, "IsoThumpable") and not listed[o] and update(o, true) then
                     listed[o] = true
                     open[#open + 1] = o
@@ -86,5 +88,6 @@ local function tick()
             end
         end
     end
+    at = (at + SQUARES) % (SIDE * SIDE)
 end
-Events.OnTick.Add(tick)
+Events.OnTick.Add(function() M.updateHoles() end)

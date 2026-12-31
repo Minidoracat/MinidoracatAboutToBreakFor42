@@ -139,23 +139,13 @@ function Art.tick()
 end
 
 -- ---------------------------------------------------------------- 借圖塊
-local ids
 local function borrow(slot, name)
-    local s, orig = IsoSpriteManager.instance:getSprite(slot), getSprite(name)
+    local s, orig = M.borrow(slot, name), getSprite(name)
     s:LoadSingleTexture(name)
-    s:getProperties():Clear()
-    s:AddProperties(orig)
-    s:getProperties():CreateKeySet() -- Clear 把鍵清單也清了；不重建，算格子屬性時文字屬性會漏（PropertyContainer.java:53-73）
-    s:setTileType(orig:getTileType())
     -- 雪天換哪張圖：引擎到第一次下雪才替原本的圖塊填上（ErosionIceQueen.java:39-48），先破洞、後下雪就會漏，所以照同一條規則自己填；不下雪時引擎不看它
     local snow = orig:getProperties():get("SnowTile")
     snow = snow and string.gsub(snow, "_0+(%d+)$", "_%1")
     s:setSnowSprite(snow and getTexture(snow) and getSprite(snow) or nil) -- 查無此名時 getSprite 會造一個空的，牆在雪天就不見了，所以先看有沒有圖
-    s:setName(name)
-    -- setSpriteID 會連帶改「編號 -> 圖塊」對照表。遊戲那份在載入地圖的執行緒也會讀，所以在自己的管理員上改，不去動它
-    ids = ids or IsoSpriteManager.new()
-    ids:AddSprite(slot, s:getID())
-    IsoSprite.setSpriteID(ids, orig:getID(), s)
     return s
 end
 
@@ -276,7 +266,7 @@ local function modelled(o, name, d, st)
     if st == 2 and not instanceof(o, "IsoDoor") then n = n + 1 end
     if doors[n] == nil then
         doors[n] = false
-        local slot = "abouttobreak_door_0" .. math.floor(n / 512) + 1 .. "_" .. n % 512
+        local slot = M.doorTile(n)
         local base = getScriptManager():getSpriteModel(name)
         local m = base and IsoObject.new(getCell(), o:getSquare(), slot):getSpriteModel()
         if m then

@@ -33,3 +33,25 @@ function M.findWindow(x, y, z, north)
     end
     return nil
 end
+
+-- 借一格自己的空圖塊（AboutToBreak.tiles）裝成 name：編號、名字、屬性都照抄，所以存檔和封包裡還是原本那塊。
+-- 空圖塊先標好了 cutN／cutW、BurntTile：這些是 Java 欄位、Lua 設不了，引擎切牆、拆牆、燒牆直接看它們（IsoGridSquare.java:4560、6280）
+local ids
+function M.borrow(slot, name)
+    local s, orig = IsoSpriteManager.instance:getSprite(slot), getSprite(name)
+    s:getProperties():Clear()
+    s:AddProperties(orig)
+    s:getProperties():CreateKeySet() -- Clear 把鍵清單也清了；不重建，算格子屬性時文字屬性會漏（PropertyContainer.java:53-73）
+    s:setTileType(orig:getTileType())
+    s:setName(name)
+    -- setSpriteID 會連帶改「編號 -> 圖塊」對照表。遊戲那份在載入地圖的執行緒也會讀，所以在自己的管理員上改，不去動它
+    ids = ids or IsoSpriteManager.new()
+    ids:AddSprite(slot, s:getID())
+    IsoSprite.setSpriteID(ids, orig:getID(), s)
+    return s
+end
+
+-- 門的空圖塊一組 512 格，第 n 格叫什麼
+function M.doorTile(n)
+    return "abouttobreak_door_0" .. math.floor(n / 512) + 1 .. "_" .. n % 512
+end
