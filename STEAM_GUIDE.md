@@ -1,8 +1,9 @@
+<!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3866996825 -->
 <!-- Steam 指南稿源（繁中）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat About To Break MOD 完整說明：破損怎麼看 -->
 <!-- 摘要：「快被打破了」MOD 的圖文說明：牆、門、窗裂開和破洞各代表剩多少血量、什麼時候還來得及修、怎麼從破洞開槍、人在屋裡怎麼看、多人的窗戶血量、設定與已知限制。 -->
 === 🚀 快速上手
-[b]English version:[/b] [url=XXXX]Minidoracat About To Break Mod Guide[/url]
+[b]English version:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]Minidoracat About To Break Mod Guide[/url]
 
 MOD 本體（Steam Workshop）：
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX

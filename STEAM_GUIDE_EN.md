@@ -1,8 +1,9 @@
+<!-- 指南網址：https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834 -->
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat About To Break Mod Guide: Reading the Damage -->
 <!-- 摘要：Illustrated guide to the About To Break mod: how much health is left when walls, doors and windows crack or break open, when repairs still work, how to shoot through the holes, what you see from indoors, shared window health in multiplayer, settings and known limits. -->
 === 🚀 Quick Start
-[b]繁體中文版：[/b][url=XXXX]Minidoracat About To Break 完整說明[/url]
+[b]繁體中文版：[/b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996825]Minidoracat About To Break 完整說明[/url]
 
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX

@@ -1,14 +1,14 @@
 [b]Doors, windows and walls crack, then break open as zombies pound on them, so you can see at a glance what is about to give way.[/b]
 Walls and doors are exactly as tough as in vanilla, and zombies can't get in until they actually fall. Once a wall or door you built has a hole, you can shoot the zombies outside through it.
 
-{{img:wall.gif}}
+[img]https://images.steamusercontent.com/ugc/18249755732076464822/4A5C1E76A11FDAAC8728F1E9534E7741FD4477F6/[/img]
 [i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
 
 Required: no other mods | Single player and multiplayer | Can be added or removed mid-save
 
 [h2]✨ Highlights[/h2]
 [h3]Walls and doors get holes you can see through[/h3]
-{{img:compare.jpg}}
+[img]https://images.steamusercontent.com/ugc/11735863878215851675/3A069B9AA0BDB839ABD5DCA2640B6B5ACCA46745/[/img]
 [i]Left: vanilla. Right: with this mod. Same health on both sides, only 20% left.[/i]
 They crack at 80% health and break open at 40%, and you can see the zombies on the other side. The wood, log, metal, brick, stone and plaster walls you build each break in their own way. Fences, single doors, fence gates, double gates and garage doors are covered too.
 
@@ -16,11 +16,11 @@ They crack at 80% health and break open at 40%, and you can see the zombies on t
 Bullets pass through holes in the walls and single doors you build. Careful: zombies and other players can see you through them too, but nobody can walk through. Doors that come with the map still stop bullets. You can turn this off in the sandbox settings.
 
 [h3]Glass cracks all over before it shatters[/h3]
-{{img:window.gif}}
+[img]https://images.steamusercontent.com/ugc/15259136469753504761/E90A874162E81E4AD7C1EB5C73981D38B22A3B21/[/img]
 Windows, big storefront panes and glass doors alike. In multiplayer everyone shares the same health for each window, so you all see the same cracks.
 
 [h3]Know which wall is failing even from indoors[/h3]
-{{img:inside.gif}}
+[img]https://images.steamusercontent.com/ugc/9828692797480606363/8B99909F2974FEA014B9A4C4B94C95CA67D0EAFD/[/img]
 When you step inside, the game lowers the walls in front of you, so you could not see them breaking. Now the part that stays visible shows the damage, and a small icon marks the spots that are about to give way.
 
 [h2]🚀 Getting started[/h2]
@@ -40,7 +40,7 @@ When you step inside, the game lowers the walls in front of you, so you could no
 
 [h2]➕ Also included[/h2]
 Damage shows on open doors too; painted and wallpapered walls crack as well; repaired or replaced pieces look like new; players who join late see windows that were already cracked; sliding and swinging glass doors count too.
-📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX]Full guide: what each stage looks like, when repairs still work, settings, known limits[/url]
+📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]Full guide: what each stage looks like, when repairs still work, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
 Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
