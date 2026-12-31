@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "부서지기 직전",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "구멍으로 사격",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "직접 지은 벽이나 문에 구멍이 나면 건너편이 보이고 총을 쏠 수 있습니다.\n좀비와 다른 플레이어도 당신을 볼 수 있고, 다른 플레이어는 쏠 수도 있습니다. 지나갈 수는 없습니다.\n맵에 원래 있던 문은 총알이 통과하지 못합니다."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "벽이나 직접 만든 문에 구멍이 나면 건너편이 보이고 총을 쏠 수 있습니다.\n좀비와 다른 플레이어도 당신을 볼 수 있고, 다른 플레이어는 쏠 수도 있습니다. 지나갈 수는 없습니다.\n맵에 원래 있던 문은 총알이 통과하지 못합니다.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "직접 지은 벽돌·돌·금속 벽은 부서지지 않음",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "좀비가 계속 두드리지만 부서지지도, 금이 가지도 않습니다. 대형 망치로는 부술 수 있습니다.\n끄면 원래 게임과 같습니다. 나무 벽보다 오래 버티지만 결국 부서집니다.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "좀비가 부술 수 있는 맵의 벽",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "맵에 원래 있던 집의 벽 중 좀비가 부술 수 있는 벽입니다.\n외벽이 모두 나무인 집만 목조 주택으로 봅니다. 벽돌, 돌, 콘크리트, 금속 벽과 모서리 부분은 부서지지 않습니다.\n다른 집 칸막이벽도: 다른 집 안의 나무·석고 칸막이벽도 포함합니다.\n좀비가 노린 벽은 맞기 전이라도 부서질 수 있는 벽으로 저장됩니다. 이 옵션을 바꾸거나 모드를 제거해도 그대로이며, 플레이어도 부술 수 있습니다.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "없음 (원래 게임)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "목조 주택만",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "다른 집 칸막이벽도",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "좀비가 맵의 벽을 두드리는 때",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "벽 앞에 몰려 막혔을 때: 먼저 문과 창문을 찾습니다. 당신이 있는 집의 벽 앞에서 셋 이상이 10초쯤 막혀 있으면 그 벽을 두드리기 시작합니다.\n항상 가까운 벽을: 당신에게 오는 좀비가 하나만 있어도 길을 막는 첫 번째 벽을 두드립니다. 문과 창문을 지키기가 어려워집니다.\n위 옵션이 '없음'이면 효과가 없습니다.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "벽 앞에 몰려 막혔을 때",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "항상 가까운 벽을"
 }

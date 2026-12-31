@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "壊れる寸前",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "穴から撃つ",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "自分で建てた壁やドアに穴が開くと、\n向こうが見えて、銃で撃ち抜けます。\nゾンビや他のプレイヤーからも見え、\n他のプレイヤーには撃たれます。\n通り抜けることは誰にもできません。\nマップに元からあるドアは弾を通しません。"
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "壁や、自分で作ったドアに穴が開くと、\n向こうが見えて、銃で撃ち抜けます。\nゾンビや他のプレイヤーからも見え、\n他のプレイヤーには撃たれます。\n通り抜けることは誰にもできません。\nマップに元からあるドアは弾を通しません。",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "建てたレンガ・石・金属の壁は壊れない",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "ゾンビは叩き続けますが、\n壊れず、ひびも入りません。\n大型ハンマーなら壊せます。\nオフ：元のゲームと同じで、\n木の壁より長持ちしますが壊れます。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "ゾンビが壊せるマップの壁",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "マップに元からある家の壁のうち、\nゾンビが壊せるものを選びます。\n外壁がすべて木の家だけを木造とします。\nレンガ・石・コンクリート・金属の壁と、\n角の部分は壊れません。\n他の家の仕切り壁も：\n他の家の中にある木と石膏の仕切り壁も\n対象になります。\nゾンビに狙われた壁は、\n叩かれる前でも壊せる壁として保存されます。\n設定を変えてもMODを外しても元に戻らず、\nプレイヤーも壊せます。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "なし（元のゲーム）",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "木造の家だけ",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "他の家の仕切り壁も",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "ゾンビがマップの壁を叩くとき",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "壁際で詰まったとき：\n先にドアや窓を探します。\nあなたがいる家の壁際で\n3体以上が10秒ほど動けないと、\nその壁を叩き始めます。\n常に近い壁を：\nあなたに向かうゾンビが1体でもいれば、\n行く手をふさぐ最初の壁を叩きます。\nドアや窓の守りが難しくなります。\n上が「なし」のときは効果がありません。",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "壁際で詰まったとき",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "常に近い壁を"
 }

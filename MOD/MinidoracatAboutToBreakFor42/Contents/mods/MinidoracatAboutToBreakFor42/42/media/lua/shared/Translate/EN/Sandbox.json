@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "About To Break",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Shoot through holes",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "When a wall or door you built has a hole, you can see and shoot through it.\nZombies and other players can see you too, and other players can shoot back. Nobody can walk through.\nDoors that were already on the map still stop bullets."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "When a wall, or a door you built, has a hole, you can see and shoot through it.\nZombies and other players can see you too, and other players can shoot back. Nobody can walk through.\nDoors that were already on the map still stop bullets.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Built brick, stone and metal walls hold",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Zombies still hit the brick, stone and metal walls you build, but cannot break or crack them. A sledgehammer still works.\nOff: as in the base game, they outlast wood but do break.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Map walls zombies can break",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Which house walls that were already on the map zombies can break.\nA house counts as wooden only if all its outer walls are wood. Brick, stone, concrete and metal walls, and corner pieces, never break.\nPlus inner walls: also the wood and plaster partitions inside other houses.\nOnce zombies pick a wall, it is saved as breakable, even before the first hit. It stays so if you change this option or remove the mod, and players can break it too.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "None (base game)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Wooden houses only",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Plus inner walls",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "When zombies attack map walls",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "When crowded: zombies look for doors and windows first. If three or more stay stuck at a wall of the house you are in for about ten seconds, they start on that wall.\nAlways, the nearest: a single zombie coming for you is enough to start on the first wall in its way, so guarding doors and windows gets harder.\nHas no effect if the option above is set to None.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "When crowded",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "Always, the nearest"
 }

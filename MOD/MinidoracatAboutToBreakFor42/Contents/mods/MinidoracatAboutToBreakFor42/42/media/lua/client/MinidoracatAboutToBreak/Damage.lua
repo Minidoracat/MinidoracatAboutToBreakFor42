@@ -49,6 +49,7 @@ local function add(o)
     known[o] = { door = door, kind = door and "doors" or "walls", group = b.group }
     list[#list + 1] = o
 end
+M.watch = add
 
 local function addSquare(sq)
     local objs = sq:getSpecialObjects()

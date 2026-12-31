@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "Sur le point de céder",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Tirer à travers les trous",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Quand un mur ou une porte que vous avez construit est troué, on peut voir et tirer à travers.\nLes zombies et les autres joueurs vous voient aussi, et les autres joueurs peuvent riposter. Personne ne peut passer.\nLes portes déjà présentes sur la carte arrêtent toujours les balles."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Quand un mur, ou une porte que vous avez construite, est troué, on peut voir et tirer à travers.\nLes zombies et les autres joueurs vous voient aussi, et les autres joueurs peuvent riposter. Personne ne peut passer.\nLes portes déjà présentes sur la carte arrêtent toujours les balles.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Vos murs en brique, pierre et métal tiennent bon",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Les zombies frappent toujours les murs en brique, en pierre et en métal que vous construisez, mais ne peuvent ni les casser ni les fissurer. La masse fonctionne toujours.\nDésactivé : comme dans le jeu de base, ils durent plus que le bois mais finissent par céder.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Murs de la carte que les zombies peuvent casser",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Quels murs des maisons déjà présentes sur la carte les zombies peuvent casser.\nUne maison n'est en bois que si tous ses murs extérieurs sont en bois. Les murs en brique, pierre, béton et métal, et les angles, ne cassent jamais.\nEt les cloisons : aussi les cloisons en bois ou en plâtre à l'intérieur des autres maisons.\nDès que les zombies choisissent un mur, il est enregistré comme cassable, même avant le premier coup. Il le reste si vous changez cette option ou retirez le mod, et les joueurs peuvent aussi le casser.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Aucun (jeu de base)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Maisons en bois",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Et les cloisons",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Quand les zombies attaquent les murs de la carte",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "En cas de cohue : ils cherchent d'abord les portes et les fenêtres. Si trois ou plus restent bloqués une dizaine de secondes contre un mur de votre maison, ils s'y attaquent.\nLe plus proche : un seul zombie qui vient vers vous suffit pour attaquer le premier mur sur son chemin. Garder portes et fenêtres devient plus difficile.\nSans effet si « Aucun » est choisi au-dessus.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "En cas de cohue",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "Le plus proche"
 }

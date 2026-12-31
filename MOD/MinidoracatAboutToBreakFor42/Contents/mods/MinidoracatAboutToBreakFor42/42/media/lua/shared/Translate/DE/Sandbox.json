@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "Kurz vorm Durchbruch",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Durch Löcher schießen",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Hat eine selbst gebaute Wand oder Tür ein Loch, kannst du hindurchsehen und hindurchschießen.\nZombies und andere Spieler sehen dich dort auch, und andere Spieler können zurückschießen. Hindurchgehen kann niemand.\nTüren, die schon auf der Karte waren, halten Kugeln weiter auf."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Hat eine Wand oder eine selbst gebaute Tür ein Loch, kannst du hindurchsehen und hindurchschießen.\nZombies und andere Spieler sehen dich dort auch, und andere Spieler können zurückschießen. Hindurchgehen kann niemand.\nTüren, die schon auf der Karte waren, halten Kugeln weiter auf.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Gebaute Ziegel-, Stein- und Metallwände halten",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Zombies schlagen weiter auf deine Ziegel-, Stein- und Metallwände ein, können sie aber weder zerstören noch beschädigen. Ein Vorschlaghammer hilft weiterhin.\nAus: wie im Grundspiel. Sie halten länger als Holz, brechen aber irgendwann.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Welche Kartenwände Zombies zerstören können",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Welche Hauswände, die schon auf der Karte waren, Zombies zerstören können.\nEin Haus gilt nur als Holzhaus, wenn alle Außenwände aus Holz sind. Wände aus Ziegel, Stein, Beton und Metall sowie Eckstücke brechen nie.\nPlus Innenwände: auch Holz- und Gipswände im Inneren anderer Häuser.\nSobald Zombies sich eine Wand aussuchen, wird sie als zerstörbar gespeichert, noch vor dem ersten Schlag. Das bleibt so, auch wenn du diese Option änderst oder die Mod entfernst, und auch Spieler können sie zerstören.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Keine (Grundspiel)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Nur Holzhäuser",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Plus Innenwände",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Wann Zombies Kartenwände angreifen",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "Bei Gedränge: Zombies suchen zuerst Türen und Fenster. Stecken drei oder mehr etwa zehn Sekunden lang an einer Wand deines Hauses fest, schlagen sie auf diese Wand ein.\nDie nächste Wand: Schon ein Zombie, der zu dir will, schlägt auf die erste Wand im Weg ein. Türen und Fenster zu bewachen wird schwerer.\nOhne Wirkung, wenn oben „Keine“ gewählt ist.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "Bei Gedränge",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "Die nächste Wand"
 }

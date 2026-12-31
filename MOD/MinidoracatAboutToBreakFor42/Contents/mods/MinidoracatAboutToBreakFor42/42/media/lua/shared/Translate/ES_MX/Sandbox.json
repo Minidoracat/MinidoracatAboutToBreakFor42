@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "A punto de romperse",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Disparar por los agujeros",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Cuando un muro o una puerta que hayas construido tiene un agujero, puedes ver y disparar a través de él.\nLos zombis y los demás jugadores también te ven, y los demás jugadores pueden dispararte por ahí. Nadie puede pasar.\nLas puertas que ya estaban en el mapa no dejan pasar las balas."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Cuando un muro, o una puerta que hayas construido, tiene un agujero, puedes ver y disparar a través de él.\nLos zombis y los demás jugadores también te ven, y los demás jugadores pueden dispararte por ahí. Nadie puede pasar.\nLas puertas que ya estaban en el mapa no dejan pasar las balas.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Tus muros de ladrillo, piedra y metal aguantan",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Los zombis siguen golpeando los muros de ladrillo, piedra y metal que construyas, pero no pueden romperlos ni agrietarlos. El mazo sigue sirviendo.\nDesactivado: como en el juego base, duran más que la madera, pero se rompen.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Muros del mapa que los zombis pueden romper",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Qué muros de las casas que ya estaban en el mapa pueden romper los zombis.\nUna casa solo cuenta como de madera si todos sus muros exteriores son de madera. Los muros de ladrillo, piedra, hormigón y metal, y las esquinas, nunca se rompen.\nY tabiques interiores: también los de madera y yeso dentro de otras casas.\nCuando los zombis eligen un muro, se guarda como rompible, incluso antes del primer golpe. Seguirá así aunque cambies esta opción o quites el mod, y los jugadores también podrán romperlo.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Ninguno (juego base)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Solo casas de madera",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Y tabiques interiores",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Cuándo atacan los zombis los muros del mapa",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "Al amontonarse: primero buscan puertas y ventanas. Si tres o más llevan unos diez segundos atascados junto a un muro de tu casa, empiezan a golpearlo.\nEl más cercano: basta un zombi que venga a por ti para que golpee el primer muro que encuentre, así que cuesta más vigilar puertas y ventanas.\nNo hace nada si arriba eliges «Ninguno».",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "Al amontonarse",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "El más cercano"
 }

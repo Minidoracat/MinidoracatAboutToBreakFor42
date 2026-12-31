@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "Zaraz się rozpadnie",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Strzelanie przez dziury",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Gdy zbudowana przez ciebie ściana lub drzwi mają dziurę, można przez nią patrzeć i strzelać.\nZombie i inni gracze też cię widzą, a inni gracze mogą odpowiedzieć ogniem. Nikt nie może przejść.\nDrzwi, które były już na mapie, nadal zatrzymują kule."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Gdy ściana albo zbudowane przez ciebie drzwi mają dziurę, można przez nią patrzeć i strzelać.\nZombie i inni gracze też cię widzą, a inni gracze mogą odpowiedzieć ogniem. Nikt nie może przejść.\nDrzwi, które były już na mapie, nadal zatrzymują kule.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Twoje ściany z cegły, kamienia i metalu wytrzymują",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Zombie nadal walą w zbudowane przez ciebie ściany z cegły, kamienia i metalu, ale nie mogą ich zniszczyć ani naruszyć. Młot wyburzeniowy nadal działa.\nWyłączone: jak w podstawowej grze, są trwalsze od drewna, ale w końcu pękają.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Które ściany z mapy zombie mogą zniszczyć",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Które ściany domów istniejących już na mapie zombie mogą zniszczyć.\nDom uznaje się za drewniany tylko wtedy, gdy wszystkie jego ściany zewnętrzne są z drewna. Ściany z cegły, kamienia, betonu i metalu oraz narożniki nigdy nie pękają.\nOraz ścianki działowe: także drewniane i gipsowe ścianki wewnątrz innych domów.\nGdy zombie wybiorą ścianę, zostaje ona zapisana jako możliwa do zniszczenia, nawet przed pierwszym uderzeniem. Zostaje tak po zmianie tej opcji lub usunięciu moda, a gracze też mogą ją zniszczyć.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Żadne (podstawowa gra)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Tylko domy drewniane",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Oraz ścianki działowe",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Kiedy zombie atakują ściany z mapy",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "Gdy tłoczą się przy ścianie: najpierw szukają drzwi i okien. Gdy co najmniej trzy utkną na około dziesięć sekund przy ścianie twojego domu, zaczynają w nią walić.\nZawsze, w najbliższą: wystarczy jeden idący po ciebie zombie, by zaczął walić w pierwszą ścianę na drodze, więc trudniej pilnować drzwi i okien.\nNie działa, jeśli wyżej wybrano „Żadne”.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "Gdy tłoczą się przy ścianie",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "Zawsze, w najbliższą"
 }

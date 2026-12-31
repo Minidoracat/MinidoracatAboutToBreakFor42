@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "Kırılmak Üzere",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Deliklerden ateş etme",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Yaptığın bir duvar veya kapı delinince arkasını görebilir ve içinden ateş edebilirsin.\nZombiler ve diğer oyuncular da seni görür, diğer oyuncular sana ateş edebilir. Kimse geçemez.\nHaritada zaten olan kapılar mermiyi geçirmez."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Bir duvar veya yaptığın bir kapı delinince arkasını görebilir ve içinden ateş edebilirsin.\nZombiler ve diğer oyuncular da seni görür, diğer oyuncular sana ateş edebilir. Kimse geçemez.\nHaritada zaten olan kapılar mermiyi geçirmez.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Yaptığın tuğla, taş ve metal duvarlar kırılmaz",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Zombiler yaptığın tuğla, taş ve metal duvarlara vurmaya devam eder ama onları kıramaz, çatlatamaz. Balyoz yine işe yarar.\nKapalı: temel oyundaki gibi, ahşaptan uzun dayanır ama kırılır.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Zombilerin kırabildiği harita duvarları",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Haritada zaten olan evlerin hangi duvarlarını zombiler kırabilir.\nBir ev ancak bütün dış duvarları ahşapsa ahşap sayılır. Tuğla, taş, beton ve metal duvarlar ile köşe parçaları asla kırılmaz.\nAyrıca iç bölmeler: diğer evlerin içindeki ahşap ve alçı bölmeler de dahil.\nZombilerin seçtiği duvar, ilk darbeden önce bile kırılabilir olarak kaydedilir. Bu seçeneği değiştirsen ya da modu kaldırsan bile öyle kalır; oyuncular da kırabilir.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Hiçbiri (temel oyun)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Yalnızca ahşap evler",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "Ayrıca iç bölmeler",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Zombiler harita duvarlarına ne zaman vurur",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "Sıkışınca: önce kapı ve pencere ararlar. Bulunduğun evin bir duvarında üç veya daha fazlası yaklaşık on saniye takılı kalırsa o duvara vurmaya başlarlar.\nEn yakın duvara: sana gelen tek bir zombi bile yolundaki ilk duvara vurmaya başlar; kapı ve pencereleri korumak zorlaşır.\nYukarıda \"Hiçbiri\" seçiliyse etkisi yoktur.",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "Sıkışınca",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "En yakın duvara"
 }

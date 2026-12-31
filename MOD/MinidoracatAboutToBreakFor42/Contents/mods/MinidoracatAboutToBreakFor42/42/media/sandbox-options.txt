@@ -7,3 +7,31 @@ option MinidoracatAboutToBreak.ShootThrough
     page = MinidoracatAboutToBreak,
     translation = MinidoracatAboutToBreak_ShootThrough,
 }
+
+option MinidoracatAboutToBreak.HardWalls
+{
+    type = boolean,
+    default = true,
+    page = MinidoracatAboutToBreak,
+    translation = MinidoracatAboutToBreak_HardWalls,
+}
+
+option MinidoracatAboutToBreak.MapWalls
+{
+    type = enum,
+    numValues = 3,
+    default = 2,
+    page = MinidoracatAboutToBreak,
+    translation = MinidoracatAboutToBreak_MapWalls,
+    valueTranslation = MinidoracatAboutToBreak_MapWalls,
+}
+
+option MinidoracatAboutToBreak.MapWallsWhen
+{
+    type = enum,
+    numValues = 2,
+    default = 1,
+    page = MinidoracatAboutToBreak,
+    translation = MinidoracatAboutToBreak_MapWallsWhen,
+    valueTranslation = MinidoracatAboutToBreak_MapWallsWhen,
+}

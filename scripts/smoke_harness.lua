@@ -48,10 +48,23 @@ local PROPS = {
     carpentry_01_57 = { doorN = true }, carpentry_01_56 = { doorW = true }, walls_exterior_wooden_01_24 = { WallW = true }, carpentry_01_59 = { doorW = true, open = true }, fixtures_doors_01_17 = { doorN = true, doorTrans = "" }, fixtures_doors_01_53 = { doorN = true, MaterialType = "Metal_Large" },
     fencing_01_57 = { WallN = true, transparentN = true, exterior = true }, fixtures_doors_fences_01_104 = { doorW = true, DoorWallW = true, DoubleDoor = "1" },
     walls_garage_01_3 = { GarageDoor = "1", WallN = true }, walls_garage_01_4 = { GarageDoor = "2", WallN = true }, walls_garage_01_5 = { GarageDoor = "3", WallN = true },
+    fixtures_bathroom_01_40 = { WallW = true, MaterialType = "Wood" }, map_corner = { WallNW = true, MaterialType = "Wood" }, map_paper_W = { WallW = true, IsPaintable = "" }, map_frame_N = { WallN = true, DoorWallN = true, MaterialType = "Wood" },
+    map_railing_N = { WallN = true, HoppableN = true, MaterialType = "Metal" }, map_screen_N = { WallNTrans = true, collideN = true }, walls_exterior_roofs_03_1 = { WallN = true, MaterialType = "Wood" },
+    map_lamp_N = { attachedN = true }, map_lamp_S = { attachedS = true }, map_lamp_W = { attachedW = true },
 }
+for k, m in pairs({ wood = "Wood", board = "Wood_Solid", brick = "Brick", plaster = "Plaster", stone = "Stone", metal = "Metal_Large" }) do
+    for _, d in ipairs({ "N", "W" }) do PROPS["map_" .. k .. "_" .. d] = { ["Wall" .. d] = true, MaterialType = m } end
+end
+local SANDBOX
+do
+    local f = assert(io.open(ROOT .. "sandbox-options.txt", "rb"))
+    SANDBOX = f:read("a"):gsub("\r", "")
+    f:close()
+    assert(SANDBOX:find("^VERSION = 1,\n"), "沙盒檔第一行要是版本")
+end
 
 local function boot(opt)
-    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, recalcs = 0, lights = 0, slots = {} }
+    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, horde = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, recalcs = 0, lights = 0, slots = {} }
     local env = setmetatable({}, { __index = _G })
     G.env = env
     local function fire(n, ...) for _, f in ipairs({ table.unpack(G.events[n] or {}) }) do f(...) end end
@@ -71,14 +84,13 @@ local function boot(opt)
     env.GameTime = { getServerTimeMills = function() assert(opt.server, "客戶端對時前是 0"); return now end }
     -- 選項和預設值照沙盒檔；SandboxVars 不給，讀錯來源就會停下來
     env.getSandboxOptions = function() return class("SandboxOptions", { getOptionByName = function(_, n)
-        if G.shoot == nil then
-            local f = assert(io.open(ROOT .. "sandbox-options.txt", "rb"))
-            local t = f:read("a"):gsub("\r", "")
-            f:close()
-            assert(t:find("^VERSION = 1,\n"), "沙盒檔第一行要是版本")
-            G.shoot = assert(t:match("option " .. n:gsub("%.", "%%.") .. "\n{\n%s*type = boolean,\n%s*default = (%a+),"), "沙盒檔裡沒有 " .. n) == "true"
+        local k = n == "MinidoracatAboutToBreak.ShootThrough" and "shoot" or n
+        if G[k] == nil then
+            local block = n == "ZombieLore.ThumpOnConstruction" and "type = boolean, default = true," or assert(SANDBOX:match("option " .. n:gsub("%.", "%%.") .. "\n(%b{})"), "沙盒檔裡沒有 " .. n)
+            local v = block:match("default = (%w+),")
+            if block:find("type = boolean,", 1, true) then G[k] = v == "true" else G[k] = assert(block:find("type = enum,", 1, true) and tonumber(v)) end
         end
-        return class("SandboxOption", { getValue = function() return G.shoot end })({})
+        return class("SandboxOption", { getValue = function() return G[k] end })({})
     end })({}) end
     env.invalidateLighting = function() G.lights = G.lights + 1 end
     env.isServer = function() return opt.server == true end
@@ -142,10 +154,15 @@ local function boot(opt)
 
     -- ------------------------------------------------------------ 世界
     local Square = class("Square", {
-        getObjects = function(s) return List{ a = s.objs } end, getSpecialObjects = function(s) return List{ a = s.objs } end, getMovingObjects = function(s) return List{ a = s.moving } end,
+        getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function() return 0 end,
+        getObjects = function(s) return List{ a = s.objs } end, getSpecialObjects = function(s) local a = {}; for _, o in ipairs(s.objs) do if rawget(o, "special") then a[#a + 1] = o end end; return List{ a = a } end, getMovingObjects = function(s) return List{ a = s.moving } end,
         haveFire = function(s) assert(not s.gone, "離場中的格子不能碰"); return s.fire end, getChunk = function(s) return not s.gone and s or nil end, getPlayerCutawayFlag = function(s) return s.cut end,
         RecalcAllWithNeighbours = function(s, all) assert(all == true); assert(not s.gone, "離場中的格子不能重算"); G.recalcs = G.recalcs + 1; s:engine() end,
         getProperties = function(s) return s.p end,
+        getRoomDef = function(s) return rawget(s, "room") end, getBuildingDef = function(s) local r = rawget(s, "room"); return r and r.def or nil end,
+        AddSpecialObject = function(s, o, i) o.sq = s; o.special = true; table.insert(s.objs, i >= 0 and i <= #s.objs and i + 1 or #s.objs + 1, o); s:engine() end, -- 只動自己這份，不會告訴別台
+        RemoveTileObject = function(s, o, safe) assert(safe == false); table.remove(s.objs, o:getObjectIndex() + 1); s:engine() end,
+        transmitRemoveItemFromSquare = function(s, o) local i = o:getObjectIndex(); assert(i >= 0); table.remove(s.objs, i + 1); s:engine(); return i end,
         getAdjacentSquare = function(s, d) return G.square(s.x - (d == "W" and 1 or 0), s.y - (d == "N" and 1 or 0)) end,
         -- 格子的旗標＝當下每個物件的圖塊加起來（IsoGridSquare.java:7216）；之後圖塊再變也不會自己更新
         RecalcProperties = function(s)
@@ -193,10 +210,16 @@ local function boot(opt)
         isAttachedAnimSprite = function(s, v) for _, i in ipairs(s.att) do if i.n == v.n then return true end end; return false end,
         invalidateRenderChunkLevel = function(s) s.redraws = s.redraws + 1 end, isDoor = function(s) return s.door end,
         getSpriteModel = function() return Model{ name = "slot" } end,
-        IsOpen = function(s) return s.open end, HasCurtains = function(s) return s.cloth and s or nil end, isCurtainOpen = function(s) return s.cloth == "open" end, isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h end }
+        IsOpen = function(s) return s.open end, HasCurtains = function(s) return s.cloth and s or nil end, isCurtainOpen = function(s) return s.cloth == "open" end, isNorth = function(s) return s.north end, isDestroyed = function(s) return s.broken end, getHealth = function(s) return s.h end, setHealth = function(s, h) s.h = h; s.sets = (rawget(s, "sets") or 0) + 1 end, getMaxHealth = function(s) return s.max end,
+        getEntityScript = function(s) local e = rawget(s, "entity"); return e and class("EntityScript", { getName = function() return e end })({}) or nil end, getProperties = function(s) return s.spr.p end, hasProperty = function(s, k) return s.spr.p.f[k] ~= nil end,
+        getObjectName = function(s) return s.class == "IsoObject" and "IsoObject" or "Thumpable" end, getModData = function(s) if not rawget(s, "md") then s.md = {} end; return s.md end, dumpContentsInSquare = function(s) s.dumped = true end,
+        setAttachedAnimSprite = function(s, l) s.att = l and l.a or {} end, getOverlaySprite = function(s) return rawget(s, "over") end, getOverlaySpriteColor = function(s) return rawget(s, "ink") end,
+        setOverlaySprite = function(s, n, r, g, b, a, send) if g == nil then r, send = nil, r end; assert(send == false); s.over, s.ink = env.getSprite(n), r and class("ColorInfo", { getR = function() return r end, getG = function() return g end, getB = function() return b end, getA = function() return a end })({}) or nil end,
+        getCustomColor = function(s) return rawget(s, "tint") end, setCustomColor = function(s, v) s.tint = v end,
+        hasModData = function(s) for _ in pairs(rawget(s, "md") or {}) do return true end; return false end, getContainerCount = function(s) return rawget(s, "boxes") or 0 end }
     G.methods = Obj
     function G.put(kind, tile, x, y, more)
-        local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, open = false, cloth = false, broken = false }
+        local o = { class = kind, spr = env.getSprite(tile), sq = G.square(x, y), north = true, h = 100, max = 100, att = {}, redraws = 0, door = false, open = false, cloth = false, broken = false, special = kind ~= "IsoObject" }
         for k, v in pairs(more or {}) do o[k] = v end
         o = class(kind, Obj)(o)
         table.insert(o.sq.objs, o)
@@ -214,17 +237,22 @@ local function boot(opt)
         table.insert(G.square(x, y).moving, z)
         return z
     end
+    env.IsoThumpable = { new = function(_, sq, tile, north, tbl) -- 第五個參數存在另一個欄位，getModData 讀不到（IsoThumpable.java:145、411）
+        return class("IsoThumpable", Obj)({ class = "IsoThumpable", spr = env.getSprite(tile), sq = sq, north = north, h = 500, max = 500, att = {}, redraws = 0, door = false, open = false, cloth = false, broken = false, tbl = tbl })
+    end }
     env.IsoObject = { new = function(_, _, slot) assert(slot:find("^abouttobreak_door_0%d_%d+$"), slot); return Obj and class("IsoObject", Obj)({ class = "IsoObject", slot = slot }) end }
     local function mate(o, d) for _, q in ipairs(G.square(o.sq.x + d, o.sq.y).objs) do if q.spr.p.f.GarageDoor then return q end end end
     env.IsoDoor = { getDoubleDoorIndex = function(o) return tonumber(o.spr.p.f.DoubleDoor or -1) end, getDoubleDoorObject = function(o, i) return o.mates and o.mates[i] end,
         getGarageDoorPrev = function(o) return mate(o, -1) end, getGarageDoorNext = function(o) return mate(o, 1) end }
-    local cell = class("Cell", { getGridSquare = function(_, x, y, z) return z == 0 and G.squares[math.tointeger(x) .. "," .. math.tointeger(y)] or nil end, getWindowList = function() return List{ a = G.windows } end })({})
+    local cell = class("Cell", { getGridSquare = function(_, x, y, z) local k = math.tointeger(x) .. "," .. math.tointeger(y); if z ~= 0 then return G.floors and G.floors[z] and G.floors[z][k] end; return G.squares[k] end, getWindowList = function() return List{ a = G.windows } end, getZombieList = function() return List{ a = G.horde } end })({})
     env.getCell = function() return cell end
-    local Player = class("Player", { getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function() return 0 end, getOnlineID = function(s) return s.id end })
+    local Player = class("Player", { getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function() return 0 end, getOnlineID = function(s) return s.id end, isDead = function() return false end, isInvisible = function() return false end, isGhostMode = function() return false end, getCurrentBuildingDef = function() end })
     G.me = {}
     for i = 0, G.players - 1 do G.me[i] = Player{ x = G.x + 0.5, y = G.y + 0.5, id = (opt.id or 0) + i } end
     env.getNumActivePlayers = function() return G.players end
     env.getSpecificPlayer = function(i) return G.me[i] end
+    env.getGameTime = function() return class("GameTime", { getTimeDelta = function() return 0.016 * (G.speed or 1) end })({}) end
+    env.IsoPlayer = { getPlayers = function() return List{ a = { G.you } } end } -- 躲在屋裡的人（house 放的）
 
     -- ------------------------------------------------------------ 選項頁、小圖示、連線
     env.PZAPI = { ModOptions = { create = function(_, id)
@@ -248,20 +276,22 @@ local function boot(opt)
     env.getPlayerScreenLeft = function(i) return 1000 * i end
     env.getPlayerScreenTop = function() return 0 end
     env.sendClientCommand = function(p, m, c, a) assert(type(p) == "table" and p.id); table.insert(G.sent, { m, c, a, p }) end
-    env.getOnlinePlayers = function() return List{ a = opt.online or {} } end
-    env.sendServerCommand = function(p, m, c, a) table.insert(G.sent, { m, c, a, p }) end
+    env.getOnlinePlayers = function() return List{ a = opt.online or { G.you } } end
+    env.sendServerCommand = function(p, m, c, a) local b = {}; for k, v in pairs(a) do b[k] = v end; table.insert(G.sent, { m, c, b, p }) end -- 送出的當下就定了，之後再改原本的表不算
 
     local loaded = {}
     function env.require(n)
         if loaded[n] or n:find("^ISUI/") then return true end
         loaded[n] = true
-        for _, dir in ipairs({ "shared", opt.server and "server" or "client" }) do
+        for _, dir in ipairs({ "shared", "server", not opt.server and "client" or nil }) do
             local f = loadfile(ROOT .. "lua/" .. dir .. "/" .. n .. ".lua", "t", env)
             if f then f(); return true end
         end
         error("require 找不到：" .. n)
     end
-    for _, n in ipairs(opt.server and { "WindowServer", "HoleServer" } or { "Options", "Art", "Damage", "Windows", "Icons" }) do env.require("MinidoracatAboutToBreak/" .. n) end
+    -- 單機和客戶端也會載 server 資料夾，那裡的檔要自己認得該不該做事
+    for _, n in ipairs(opt.server and {} or { "Options", "Art", "Damage", "Windows", "Icons" }) do env.require("MinidoracatAboutToBreak/" .. n) end
+    for _, n in ipairs({ "WindowServer", "HoleServer", "WallServer" }) do env.require("MinidoracatAboutToBreak/" .. n) end
     function G.ticks(n, still) for _ = 1, n or 1 do now = now + (still and 0 or 16); fire("OnTick") end end
     function G.start() fire("OnGameStart"); G.ticks(1) end
     function G.set(k, v) G.options.boxes[k].v = v; G.options.apply() end
@@ -598,7 +628,7 @@ do
         end
         return G
     end
-    local C, me = world({}), { getX = function() return 85.5 end, getY = function() return 100.5 end, getZ = function() return 0 end } -- 離東西 8～20 格：殭屍最遠看 20 格
+    local C, me = world({}), { getX = function() return 85.5 end, getY = function() return 100.5 end, getZ = function() return 0 end, isDead = function() return false end, isInvisible = function() return false end, isGhostMode = function() return false end, getCurrentBuildingDef = function() end } -- 離東西 8～20 格：殭屍最遠看 20 格
     local S = world({ server = true, online = { me } })
     C.start()
     local function compare(text, ticks)
@@ -658,6 +688,336 @@ do
         G.ticks(45)
         check(hole ~= G.env.getSprite(W) and o.spr == hole and not G.clear(find(G, D)), who .. "：離場中的牆不碰，其他的照換")
     end
+end
+
+-- 一棟 4×4 的房子（100～103），中間 x＝102 有一道隔間；skin＝外牆材質，門在南邊 x＝100
+local function house(G, skin, partition)
+    local def = class("BuildingDef", { isFullyStreamedIn = function(s) return s.ready end, getRooms = function(s) return List{ a = s.rooms } end })({ ready = true, rooms = {} })
+    for i = 0, 1 do
+        local rect = class("RoomRect", { getX = function() return 100 + 2 * i end, getX2 = function() return 102 + 2 * i end, getY = function() return 100 end, getY2 = function() return 104 end })({})
+        local room = class("RoomDef", { getZ = function() return 0 end, isEmptyOutside = function() return false end, getRects = function() return List{ a = { rect } } end })({ def = def })
+        def.rooms[i + 1] = room
+        for x = 100 + 2 * i, 101 + 2 * i do for y = 100, 103 do G.square(x, y).room = room end end
+    end
+    for x = 98, 114 do for y = 98, 114 do G.square(x, y) end end
+    G.wall = {}
+    for i = 100, 103 do
+        G.wall["n" .. i] = G.put("IsoObject", "map_plaster_N", i, 100) -- 北邊、西邊畫的是屋裡那面
+        G.wall["w" .. i] = G.put("IsoObject", "map_plaster_W", 100, i, { north = false })
+        G.wall["s" .. i] = G.put("IsoObject", i == 100 and "map_frame_N" or "map_" .. skin .. "_N", i, 104)
+        G.wall["e" .. i] = G.put("IsoObject", "map_" .. skin .. "_W", 104, i, { north = false })
+        G.wall["p" .. i] = G.put("IsoObject", partition or "map_plaster_W", 102, i, { north = false })
+    end
+    G.put("IsoDoor", "fixtures_doors_01_5", 100, 104)
+    G.you = class("IsoPlayer", { getOnlineID = function() return 1 end, getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function() return 0 end, getCurrentBuildingDef = function(s) return rawget(s, "def") end, isDead = function(s) return s.dead end,
+        isInvisible = function(s) return s.hidden end, isGhostMode = function(s) return s.ghost end, hasTimedActions = function(s) return s.working end })({ class = "IsoPlayer", x = 102.5, y = 101.5, def = def, dead = false, hidden = false, ghost = false, working = false })
+    return def
+end
+local function chaser(G, x, y, target)
+    local z = class("IsoZombie", { getX = function(s) return s.x end, getY = function(s) return s.y end, getZ = function(s) return s.z end, isDead = function(s) return s.dead end,
+        getTarget = function(s) G.looks = (G.looks or 0) + 1; return rawget(s, "target") end, getThumpTarget = function(s) return rawget(s, "thump") end, setAlphaAndTarget = function() end,
+        CanSee = function(s, p) assert(p.class == "IsoPlayer"); return s.sees end, getCurrentSquare = function(s) return rawget(s, "at") or G.square(math.floor(s.x), math.floor(s.y)) end,
+        getRealState = function(s) return G.env.isServer() and s.state or "idle" end, getCurrentActionContextStateName = function(s) return s.state end -- 單機沒有人更新 realState
+    })({ class = "IsoZombie", x = x, y = y, z = 0, dead = false, state = "pathfind", target = target, sees = true })
+    table.insert(G.horde, z)
+    table.insert(G.square(math.floor(x), math.floor(y)).moving, z)
+    return z
+end
+local function swapped(G) -- 換掉了哪幾面
+    local out = {}
+    for k, w in pairs(G.wall) do if w:getObjectIndex() < 0 then out[#out + 1] = k end end
+    table.sort(out)
+    return table.concat(out, " ")
+end
+local OPT = "MinidoracatAboutToBreak."
+
+print("自己蓋的磚、石、金屬牆打不壞（單機和伺服器）")
+for who, opt in pairs({ ["單機"] = {}, ["伺服器"] = { server = true } }) do
+    local G = boot(opt)
+    if not opt.server then G.start() end
+    local function put(tile, x, y, entity, more)
+        local o = G.put("IsoThumpable", tile, x, y, more)
+        o.h, o.entity = o.h == 100 and 50 or o.h, entity
+        return o
+    end
+    chaser(G, 100.5, 100.5); chaser(G, 105.5, 105.5) -- 沒有目標也算：正在敲的不一定還看得到人
+    local brick, stone, metal = put("map_brick_N", 100, 100, "BrickWallLvl1"), put("map_stone_N", 100, 101, "StoneWall"), put("map_metal_W", 101, 100, "MetalWallLvl2", { north = false })
+    local painted, frame, modded = put("map_plaster_N", 105, 105, "BrickWallLvl2"), put("map_frame_N", 105, 106, "MetalWindowFrameLvl1"), put("map_brick_W", 106, 105, nil, { north = false })
+    local wood, plaster = put("map_wood_N", 100, 100, "WoodenWallLvl3"), put("map_plaster_W", 100, 100, "WoodenWallLvl2", { north = false })
+    local door, fence = put("fixtures_doors_01_5", 100, 101, "MetalDoorLvl1", { door = true }), put("fencing_01_57", 105, 105, "MetalFence")
+    local named, low = put("map_brick_N", 101, 101, "MetalWallGate", { door = true }), put("map_railing_N", 100, 102, "BrickWallLow")
+    chaser(G, 100.5, 101.5)
+    local bones, gate, garage = put("map_metal_N", 100, 101, "MetalWallFrame"), put("map_railing_N", 101, 100), put("map_metal_N", 105, 105, nil, { door = true })
+    local far, little = put("map_brick_N", 102, 100, "BrickWallLvl1"), put("map_brick_W", 105, 105, "BrickWallLvl1", { north = false, h = 91 })
+    G.ticks(140)
+    check(brick.h == 100 and stone.h == 100 and metal.h == 100, who .. "：磚、石、金屬牆，兩秒內補滿")
+    check(painted.h == 100 and frame.h == 100 and modded.h == 100, who .. "：抹灰上漆的磚牆、金屬窗框、別的 MOD 的磚牆也算")
+    check(wood.h == 50 and plaster.h == 50 and door.h == 50 and fence.h == 50, who .. "：木牆、抹灰的木牆、門、圍籬照樣會壞")
+    check(bones.h == 50 and gate.h == 50 and garage.h == 50, who .. "：還沒釘板子的金屬骨架、有標材質的矮柵欄和金屬車庫門，也照樣會壞")
+    check(named.h == 50 and low.h == 50, who .. "：名稱像磚牆、金屬牆，其實是門或柵欄的，也照樣會壞")
+    check(far.h == 50 and little.h == 91, who .. "：旁邊沒有殭屍的不動；只掉一點的先不補，少送封包")
+    local slant, hitter = put("map_brick_N", 121, 121, "BrickWallLvl1"), chaser(G, 120.9, 120.6)
+    hitter.state = "thump"
+    if opt.server then hitter.at = slant.sq else hitter.thump = slant end -- 伺服器上沒有目標，但登記在牆那一格
+    G.ticks(140)
+    check(slant.h == 100, who .. "：斜著敲、牆在對角那一格的，也補")
+    brick.sets = 0; G.ticks(300)
+    check(brick.sets == 0, who .. "：滿血就不再寫")
+    brick.h, G.speed = 50, 40; G.ticks(12)
+    check(brick.h == 100, who .. "：快轉 40 倍，照遊戲裡的時間補（真實時間 0.2 秒）")
+    brick.h, G.speed = 50, 130; G.ticks(1)
+    check(brick.h == 100, who .. "：大家都在睡覺，一個 tick 就過了兩秒，也來得及補")
+    G.speed = nil
+    G[OPT .. "HardWalls"] = false; brick.h = 50; G.ticks(300)
+    check(brick.h == 50, who .. "：關掉選項就照原版會破")
+    local weak = put("map_brick_N", 110, 110, "BrickWallLvl1", { h = 9 })
+    G.fire("LoadGridsquare", weak.sq)
+    G[OPT .. "HardWalls"], G["ZombieLore.ThumpOnConstruction"] = true, false
+    G.fire("LoadGridsquare", weak.sq)
+    check(weak.h == 9, who .. "：選項關著，或原版設成殭屍不敲自己蓋的東西，讀進來的都不補")
+    G[OPT .. "HardWalls"], G["ZombieLore.ThumpOnConstruction"] = false, true
+    for _ = 1, 9 do chaser(G, 90.5, 90.5) end
+    G[OPT .. "HardWalls"] = true; G.ticks(1)
+    G[OPT .. "HardWalls"], G[OPT .. "MapWalls"] = false, 1; G.ticks(1) -- 兩個都關過，再打開
+    brick.h, wood.h = 1, 1; G[OPT .. "HardWalls"], G[OPT .. "MapWalls"] = true, 2; G.ticks(1)
+    check(brick.h == 100 and wood.h == 1, who .. "：剛打開選項，下一個 tick 就把只剩一滴的先補起來")
+    local cracked = put("map_brick_W", 110, 110, "BrickWallLvl1", { north = false, h = 11 })
+    G.fire("LoadGridsquare", weak.sq)
+    check(weak.h == 100 and cracked.h == 11, who .. "：讀進來就快倒的馬上補；還撐得住的等旁邊有殭屍再說")
+end
+
+print("地圖上原本的牆：哪些打得壞、什麼時候開始敲")
+do
+    local function siege(skin, set, zombies, more, server)
+        local G = boot({ server = server })
+        house(G, skin, more and more.partition)
+        for k, v in pairs(set or {}) do G[k == "lore" and "ZombieLore.ThumpOnConstruction" or OPT .. k] = v end
+        G.zs = {}
+        for i, p in ipairs(zombies) do G.zs[i] = chaser(G, p[1], p[2]) end -- 平常看不到屋裡的人，沒有目標
+        if more and more.with then more.with(G) end
+        if not server then G.start() end
+        for _ = 1, more and more.secs or 16 do -- 卡住 10 秒才算；實際看到的是第 5 輪，最晚 12 秒
+            G.ticks(60)
+            if more and more.each then more.each(G) end
+        end
+        return G, swapped(G)
+    end
+    local SOUTH, INSIDE = { { 102.3, 104.4 }, { 102.6, 104.4 }, { 102.5, 104.6 } }, { { 101.6, 101.3 }, { 101.6, 101.5 }, { 101.5, 101.6 } }
+    local G, got = siege("wood", nil, SOUTH, { with = function(G)
+        local w = G.wall.s102
+        w.att, w.over, w.tint = { G.env.getSprite("grime_1") }, G.env.getSprite("paper_1"), "red"
+        G.me[0].x, G.me[0].y = 70, 70 -- 看畫面的人離得遠，不會自己掃到這一帶
+        G.lampN, G.lampS, G.lampW = G.put("IsoObject", "map_lamp_N", 102, 104), G.put("IsoObject", "map_lamp_S", 102, 103), G.put("IsoObject", "map_lamp_W", 102, 104)
+    end })
+    check(got == "s102", "預設：木造房子，三隻卡在牆邊就換那一面（換了：" .. got .. "）")
+    local t, old = G.square(102, 104).objs[1], G.wall.s102
+    check(t.class == "IsoThumpable" and t.spr == old.spr and t.north and t.h == 500, "換成同一張圖、同一個位置、血量 500")
+    check(#t.att == 1 and t.att[1].n == "grime_1" and t.over.n == "paper_1" and #old.att == 0, "髒污和壁紙跟著搬，舊牆不再握著（回收時會清空）")
+    t.h = 30; G.ticks(60)
+    check(t.spr ~= old.spr, "離玩家很遠也一樣：換好就開始看血量，快破時真的有洞")
+    t.h = 500; G.ticks(60)
+    check(t.tint == "red" and rawget(t, "ink") == nil and t.special and #G.square(102, 104).objs == 3, "上的顏色跟著搬；登記成殭屍敲得到的東西；舊牆不在了")
+    t.h = 100; G.ticks(140)
+    check(t.h == 100, "換過的地圖牆不會被當成磚牆補血")
+    G.fire("OnDestroyIsoThumpable", t)
+    check(G.lampN:getObjectIndex() < 0 and G.lampS:getObjectIndex() < 0 and G.lampN.dumped and G.lampW:getObjectIndex() >= 0, "牆倒了，掛在兩面的燈一起拿掉；掛在西牆的留著")
+    local own = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 110, 110)
+    local keep = G.put("IsoObject", "map_lamp_N", 110, 110)
+    G.fire("OnDestroyIsoThumpable", own)
+    check(keep:getObjectIndex() >= 0, "自己蓋的牆倒了照原版，不多動")
+
+    local function case(want, text, ...) local _, g = siege(...); check(g == want, text .. "（換了：" .. (g == "" and "無" or g) .. "）") end
+    case("s102", "伺服器也一樣", "wood", nil, SOUTH, nil, true)
+    local function heading(sq) return function(G) for i, z in ipairs(G.zs) do z.at = G.square(sq[1], sq[2]); G.square(102, 104).moving[i], G.square(102, 105).moving[i] = nil, nil; table.insert(z.at.moving, z) end end end
+    case("s102", "伺服器把殭屍登記在牠要去的那一格，照真正站的地方算", "wood", nil, SOUTH, { with = heading({ 102, 101 }) }, true)
+    case("", "登記在同一格、其實站得很散的，不算擠", "wood", nil, { SOUTH[1], { 98.5, 104.4 }, { 107.5, 104.4 } }, { with = heading({ 102, 104 }) }, true)
+    case("s102", "實木板牆也算木造", "board", nil, SOUTH)
+    case("", "磚房的外牆不會破", "brick", { MapWalls = 3, MapWallsWhen = 2 }, SOUTH)
+    case("", "磚房的北面外牆，圖是屋裡的石膏面，也不會被當成隔間", "brick", { MapWalls = 3, MapWallsWhen = 2 }, { { 102.5, 99.5 } })
+    case("n102", "木造房子的北面外牆，照南面、東面認得出是木造", "wood", { MapWallsWhen = 2 }, { { 102.5, 99.5 } })
+    case("", "外牆是灰泥的房子不算木造，外牆也不是隔間", "plaster", { MapWalls = 3, MapWallsWhen = 2 }, SOUTH)
+    case("", "有一面不是木頭就不算木造", "wood", nil, SOUTH, { with = function(G) G.wall.e103.spr = G.env.getSprite("map_brick_W") end })
+    case("", "選「都打不壞」就不換", "wood", { MapWalls = 1, MapWallsWhen = 2 }, SOUTH)
+    case("", "原版設成殭屍不敲自己蓋的東西，也不換", "wood", { lore = false }, SOUTH)
+    case("", "磚房的隔間：預設不換", "brick", nil, INSIDE)
+    case("p101", "磚房的隔間：選了室內隔間才換", "brick", { MapWalls = 3 }, INSIDE)
+    case("p101", "木造房子的隔間，預設就算", "wood", nil, INSIDE)
+    case("p101", "貼過壁紙的沒標材質，也認得", "wood", nil, INSIDE, { partition = "map_paper_W" })
+    case("", "磚砌的隔間不換", "brick", { MapWalls = 3 }, INSIDE, { partition = "map_brick_W" })
+    case("", "廁所隔板沒有裂痕圖，不換", "wood", nil, INSIDE, { partition = "fixtures_bathroom_01_40" })
+    case("", "疊了兩面牆的那一邊不換", "wood", nil, INSIDE, { with = function(G) G.wall.p101b = G.put("IsoObject", "map_plaster_W", 102, 101, { north = false }) end })
+    case("", "屋頂側牆沒有裂痕圖，不換", "wood", nil, SOUTH, { with = function(G) G.wall.s102.spr = G.env.getSprite("walls_exterior_roofs_03_1") end })
+    case("", "別的 MOD 在牆上記了東西，不換", "wood", nil, SOUTH, { with = function(G) G.wall.s102.md = { TheirKey = 1 } end })
+    case("", "裡面裝了東西的牆，不換", "wood", nil, SOUTH, { with = function(G) G.wall.s102.boxes = 1 end })
+    case("", "圖塊沒有名字，不換（引擎會換成透明的）", "wood", nil, SOUTH, { with = function(G) local s = G.wall.s102.spr; G.wall.s102.spr = setmetatable({ getName = function() return "" end }, { __index = s }) end })
+    case("", "地下室不換", "wood", nil, SOUTH, { with = function(G) G.floors = { [-1] = G.squares }; for _, z in ipairs(G.zs) do z.z = -1 end end })
+    case("", "二樓外牆是磚的，不算木造", "wood", nil, SOUTH, { with = function(G)
+        local up = G.square(202, 204) -- 樓上那一格放在別處，只給 z＝1 查
+        G.put("IsoObject", "map_brick_N", 202, 204)
+        G.floors = { [1] = { ["102,104"] = up } }
+        local rect = G.you.def.rooms[2]:getRects():get(0)
+        G.you.def.rooms[3] = setmetatable({ getZ = function() return 1 end, getRects = function() return { size = function() return 1 end, get = function() return rect end } end }, { __index = G.you.def.rooms[1] })
+    end })
+    case("s102", "玩家在木屋外牆補了一面磚牆，還是木造", "wood", nil, SOUTH, { with = function(G) G.remove(G.wall.e103); G.wall.e103 = nil; G.put("IsoThumpable", "map_brick_W", 104, 103, { north = false }) end })
+    case("s102", "木造房子旁邊接著金屬柵欄，還是木造", "wood", nil, SOUTH, { with = function(G) G.put("IsoObject", "map_railing_N", 103, 104) end })
+    for _, west in ipairs({ true, false }) do -- 人在東邊那棟、在西邊那棟
+        case("", "兩棟磚房共用的牆，兩邊都是室內，也不是隔間（隔壁棟在" .. (west and "西" or "東") .. "邊）", "brick", { MapWalls = 3 }, INSIDE, { with = function(G)
+            local next = setmetatable({}, { __index = G.you.def })
+            for x = west and 100 or 102, west and 101 or 103 do for y = 100, 103 do G.square(x, y).room = setmetatable({ def = next }, { __index = G.you.def.rooms[1] }) end end
+            if west then return end
+            G.you.x = 100.5
+            for _, z in ipairs(G.zs) do
+                table.remove(G.square(math.floor(z.x), math.floor(z.y)).moving, 1)
+                z.x = z.x + 1
+                table.insert(G.square(math.floor(z.x), math.floor(z.y)).moving, z)
+            end
+        end })
+    end
+    case("", "只有兩隻不算擠", "wood", nil, { SOUTH[1], SOUTH[2] })
+    case("", "兩隻卡住、一隻在敲門窗，也不算擠", "wood", nil, SOUTH, { with = function(G) G.zs[3].thump = { getSquare = function() end } end })
+    case("", "兩隻卡住、第三隻只是路過，也不算擠", "wood", nil, SOUTH, { each = function(G) local z = G.zs[3]; z.n = (rawget(z, "n") or 0) + 1; z.x, z.y = z.n % 3 == 0 and 102.9 or 102.1, z.n % 3 == 1 and 104.9 or 104.1 end })
+    case("", "卡不到十秒還不算，先讓牠們找門窗", "wood", nil, SOUTH, { secs = 8 })
+    case("", "有人正在旁邊上漆，先不換", "wood", nil, SOUTH, { with = function(G) G.you.y, G.you.working = 103.3, true end })
+    case("", "屋裡有人躲，另一個人在屋外的牆邊上漆，也先不換", "wood", nil, SOUTH, { with = function(G)
+        local out = setmetatable({ y = 105.5, working = true }, { __index = G.you, __newindex = rawset })
+        out.getCurrentBuildingDef = function() end
+        G.env.IsoPlayer.getPlayers = function() return { size = function() return 2 end, get = function(_, i) return i == 0 and G.you or out end } end
+    end })
+    case("s102", "正在做事的人離得遠，照換", "wood", nil, SOUTH, { with = function(G) G.you.working = true; G.you.y = 100.5 end })
+    case("", "一隻卡住、兩隻在旁邊發呆，不算擠", "wood", nil, SOUTH, { with = function(G) G.zs[2].state, G.zs[3].state = "idle", "idle" end })
+    case("", "三隻本來都在發呆，剛開始要進來，重新算", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; for _, z in ipairs(G.zs) do z.state = G.n < 11 and "idle" or "pathfind" end end })
+    case("", "剛敲完窗戶轉過來的，重新算", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; for _, z in ipairs(G.zs) do z.state = G.n < 11 and "thump" or "pathfind" end end })
+    case("", "敲了幾下、窗戶破了，重新算", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; for _, z in ipairs(G.zs) do z.state = G.n > 5 and G.n < 10 and "thump" or "pathfind" end end })
+    case("", "隔壁兩隻剛找到窗戶敲，剩一隻不算擠", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; if G.n > 10 then G.zs[2].state, G.zs[3].state = "thump", "thump" end end })
+    case("", "兩隻在牆外、一隻在牆內，不算擠在同一邊", "wood", nil, { SOUTH[1], SOUTH[2], { 102.5, 103.6 } })
+    case("", "其中兩隻剛好發呆滿四輪，不算擠", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; if G.n >= 5 then G.zs[2].state, G.zs[3].state = "idle", "idle" end end })
+    case("", "其中兩隻剛走開，不算擠", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; if G.n == 11 then G.zs[2].y, G.zs[3].y = 105.3, 105.5 end end })
+    case("", "其中兩隻往旁邊挪了一點點，已經不在隔壁格", "wood", nil, { { 102.45, 104.4 }, { 103.8, 104.4 }, { 103.9, 104.4 } }, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; if G.n == 11 then G.zs[2].x, G.zs[3].x = 104.1, 104.2 end end, secs = 12 })
+    case("", "其中兩隻剛換到樓上", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; if G.n == 11 then G.zs[2].z, G.zs[3].z = 1, 1 end end })
+    case("s102", "卡住的偶爾愣一下，還是算", "wood", nil, SOUTH, { each = function(G) G.n = (rawget(G, "n") or 0) + 1; for i, z in ipairs(G.zs) do z.state = (G.n + i) % 5 == 0 and "idle" or "pathfind" end end })
+    case("", "還走得動就不算卡住", "wood", nil, SOUTH, { each = function(G) for _, z in ipairs(G.zs) do z.x = z.x + 0.7 end end })
+    case("", "已經在敲門窗的不算（單機）", "wood", nil, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.thump = { getSquare = function() end } end end })
+    case("", "已經在敲門窗的不算（伺服器只看得到狀態）", "wood", nil, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.state = "thump" end end }, true)
+    case("", "前面是門就不換牆", "wood", { MapWallsWhen = 2 }, { { 100.4, 104.4 }, { 100.5, 104.5 }, { 100.6, 104.6 } }, { with = function(G) G.you.x = 100.5 end })
+    case("", "站在離牆三格外不算擠在牆邊", "wood", nil, { { 102.5, 107.3 }, { 102.4, 107.5 }, { 102.6, 107.5 } })
+    case("s102", "還記得人的，朝那個人的方向找", "wood", nil, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.target = G.you end end })
+    case("", "追的人在屋外，就不拿屋裡別人的牆出氣", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.target = {} end end })
+    case("", "站在旁邊發呆的不算，沒有要進來", "wood", nil, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.state = "idle" end end })
+    case("", "發呆的不算（伺服器）", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) for _, z in ipairs(G.zs) do z.state = "idle" end end }, true)
+    case("", "隱身的管理員不算", "wood", nil, SOUTH, { with = function(G) G.you.hidden = true end })
+    case("", "幽靈模式的管理員不算（伺服器）", "wood", nil, SOUTH, { with = function(G) G.you.ghost = true end }, true)
+    case("", "人已經死了", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.you.dead = true end })
+    case("", "離屋裡的人 20 格以上，不知道牠要去哪", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.you.y = 80 end })
+    case("", "人不在這一棟", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.you.def = {} end })
+    case("", "人在屋外", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.you.def = nil end })
+    case("", "整棟還沒載入完，先不判斷", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.you.def.ready = false end })
+    case("", "轉角那一格不換", "wood", { MapWallsWhen = 2 }, SOUTH, { with = function(G) G.wall.s102.spr = G.env.getSprite("map_corner") end })
+    local function seen(G) for _, z in ipairs(G.zs) do z.target = G.you end end
+    local function walk(d) return function(G) G.zs[1].y = G.zs[1].y + d end end
+    case("", "前面是轉角，也不會去換後面那道隔間", "wood", { MapWallsWhen = 2 }, { { 105.5, 101.5 } }, { with = function(G) seen(G); G.you.x = 100.5; G.wall.e101.spr = G.env.getSprite("map_corner") end })
+    case("s102", "主動敲近的牆：看得到人，一隻、離牆七格就換", "wood", { MapWallsWhen = 2 }, { { 102.5, 111.5 } }, { with = seen })
+    case("s102", "主動敲近的牆：看不到人，但越走越近", "wood", { MapWallsWhen = 2 }, { { 102.5, 112.9 } }, { each = walk(-0.35), secs = 10 })
+    case("", "主動敲近的牆：往別處走的不算", "wood", { MapWallsWhen = 2 }, { { 102.5, 105.5 } }, { each = walk(0.4) })
+    case("", "主動敲近的牆：貼著牆往別處走，也不算", "wood", { MapWallsWhen = 2 }, { { 102.5, 104.4 } }, { each = walk(0.7) })
+    case("", "主動敲近的牆：已經在屋裡、正離開那個人的，不算", "wood", { MapWallsWhen = 2 }, { { 102.5, 102.6 } }, { each = walk(0.3), secs = 5 })
+    case("", "主動敲近的牆：沿著牆邊路過，離屋裡的人越來越近，也不算", "wood", { MapWallsWhen = 2 }, { { 106.5, 113.5 } }, { each = function(G) G.zs[1].y = G.zs[1].y - 0.7 end, secs = 15 })
+    case("", "主動敲近的牆：人剛進屋、還記得他但看不到了，沿著牆邊走也不算", "wood", { MapWallsWhen = 2 }, { { 106.5, 113.5 } }, { with = function(G) seen(G); G.zs[1].sees = false end, each = function(G) G.zs[1].y = G.zs[1].y - 0.7 end, secs = 15 })
+    case("", "主動敲近的牆：看不到人、停在遠處的不算", "wood", { MapWallsWhen = 2 }, { { 102.5, 108.5 } })
+    case("s102", "主動敲近的牆：一隻卡在牆邊就換，不必三隻", "wood", { MapWallsWhen = 2 }, { SOUTH[1] }, { secs = 7 })
+    case("", "主動敲近的牆：正在敲門窗的讓牠敲", "wood", { MapWallsWhen = 2 }, { { 102.5, 104.5 } }, { with = function(G) seen(G); G.zs[1].thump = { getSquare = function() end } end })
+    case("", "主動敲近的牆：十格以外先不管", "wood", { MapWallsWhen = 2 }, { { 102.5, 114.5 } }, { with = seen })
+    case("", "主動敲近的牆：中間隔著一道擋路的柵，先不管後面的牆", "wood", { MapWallsWhen = 2 }, { { 102.5, 107.5 } }, { with = function(G) seen(G); G.put("IsoObject", "map_screen_N", 102, 106) end })
+    case("e101", "斜著來的，換的是直線上第一面", "wood", { MapWallsWhen = 2 }, { { 107.5, 102.5 } }, { with = seen })
+end
+
+print("多人換牆：每台電腦自己認出舊牆")
+do
+    local far = class("IsoPlayer", { getOnlineID = function() return 2 end, getX = function() return 700 end, getY = function() return 700 end, getZ = function() return 0 end, isDead = function() return false end, isInvisible = function() return false end, isGhostMode = function() return false end, getCurrentBuildingDef = function() end })({ class = "IsoPlayer" })
+    local S, C = boot({ server = true }), boot({ client = true })
+    house(S, "wood"); house(C, "wood")
+    S.env.getOnlinePlayers = function() return { size = function() return 2 end, get = function(_, i) return ({ S.you, far })[i + 1] end } end
+    local w = S.wall.s102
+    w.over, w.ink = S.env.getSprite("sign_1"), S.env.getSprite("sign_1") and setmetatable({}, { __index = { getR = function() return 1 end, getG = function() return 0 end, getB = function() return 0 end, getA = function() return 0.8 end } })
+    local mine = C.wall.s102
+    mine.att, mine.over = { C.env.getSprite("grime_1") }, C.env.getSprite("sign_1")
+    mine.ink = w.ink
+    local extra, lamp = C.put("IsoObject", "map_lamp_W", 102, 104), C.put("IsoObject", "map_lamp_N", 102, 104)
+    table.remove(C.square(102, 104).objs, 2); table.insert(C.square(102, 104).objs, 1, extra) -- 這台多一件東西，排在牆前面：照序號拆就會拆錯
+    for i = 1, 3 do chaser(S, 102.3 + i / 10, 104.4) end
+    S.ticks(16 * 60)
+    check(swapped(S) == "s102", "伺服器換了（" .. swapped(S) .. "）")
+    local said = { S.sent[1], #S.sent > 1 and S.sent[2] or nil }
+    check(#said == 1 and said[1][2] == "wall" and said[1][4] == S.you, "只告訴附近的人（送了 " .. #said .. " 封）")
+    local function hear(m) C.fire("OnServerCommand", m[1], m[2], m[3]) end
+    hear(said[1])
+    local objs, now1 = C.square(102, 104).objs, S.square(102, 104).objs[1]
+    check(#objs == 3 and objs[1] == extra and objs[2].class == "IsoThumpable" and objs[3] == lamp and mine:getObjectIndex() < 0, "客戶端：拆掉的是舊牆，不是序號對到的那件；新牆就在舊牆的位置")
+    check(objs[2].h == 500 and objs[2].special and #objs[2].att == 1 and objs[2].ink:getR() == 1 and objs[2].ink:getA() == 0.8, "客戶端：血量、髒污、紅色的記號都在")
+    objs[2].h = 321
+    now1.h = 444
+    S.ticks(700)
+    check(#S.sent == #said, "沒人問就不再說")
+    hear(said[1])
+    check(#objs == 3 and objs[2].h == 321, "已經換過的，再聽到不會多換一面；晚到的舊血量不會把剛打出的洞補回去")
+    C.fire("OnServerCommand", said[1][1], "wall", setmetatable({ h = 199 }, { __index = said[1][3] }))
+    check(objs[2].h == 199, "那塊地下載完、載好之前又挨打的，補問後血量跟上")
+    local B = boot({ client = true })
+    local built = B.put("IsoThumpable", "map_wood_N", 102, 104)
+    B.fire("OnServerCommand", said[1][1], "wall", said[1][3])
+    check(built:getObjectIndex() == 0 and built.h == 100, "同一張圖、同一邊，但那是玩家自己蓋的，不換也不改血量")
+    local P = boot({ client = true, players = 2 }) -- 分割畫面，第一位在很遠的地方
+    P.me[0].x = 700
+    P.fire("OnServerCommand", said[1][1], "wall", said[1][3]); house(P, "wood"); P.fire("LoadGridsquare", P.square(102, 104))
+    check(#P.sent == 1 and P.sent[1][4] == P.me[1], "分割畫面：由站在附近的那位去問，伺服器才會理")
+    for _, first in ipairs({ "地毯先拆", "換牆先到" }) do -- 伺服器：先有人搬走地毯（拆第 0 個），再換牆。兩封包不保證照順序到
+        local E = boot({ client = true })
+        E.put("IsoObject", "map_rug", 102, 104)
+        house(E, "wood")
+        local s = E.square(102, 104)
+        if first == "地毯先拆" then E.remove(s.objs[1]) end
+        E.fire("OnServerCommand", said[1][1], "wall", said[1][3])
+        if first == "換牆先到" then E.remove(s.objs[1]) end
+        check(#s.objs == 1 and s.objs[1].class == "IsoThumpable", first .. "：剩下的都是新牆")
+    end
+
+    -- 剛進場、那塊地還沒載好的人：手上是換之前的樣子，問了才換
+    local D = boot({ client = true })
+    hear = function(m) D.fire("OnServerCommand", m[1], m[2], m[3]) end
+    hear(said[1]); hear(said[1]); house(D, "wood")
+    D.fire("LoadGridsquare", D.square(101, 104))
+    check(#D.sent == 0, "載好的是別格，不用問")
+    D.fire("LoadGridsquare", D.square(102, 104)); D.fire("LoadGridsquare", D.square(102, 104))
+    check(#D.sent == 1 and D.sent[1][2] == "wall" and D.sent[1][3].x == 102 and D.sent[1][3].y == 104, "通知來的時候那塊地還沒載好，載好就問一次")
+    local function ask(command, a, who) local n = #S.sent; S.fire("OnClientCommand", S.M.MODULE, command, who or S.you, a); return #S.sent - n end
+    check(ask("wall", D.sent[1][3]) == 1, "伺服器回答現在的樣子")
+    hear(S.sent[#S.sent])
+    check(swapped(D) == "s102" and D.square(102, 104).objs[1].h == 444, "問了就換好，血量也對")
+    check(ask("wall", { x = 101, y = 104, z = 0 }) == 0 and ask("wall", { x = 102, y = 104, z = 0 }, far) == 0 and ask("wall", nil) == 0 and ask("other", {}) == 0, "沒換過的、離太遠的、亂問的，都不回")
+    check(ask("hello", nil) == 1 and S.sent[#S.sent][2] == "wall" and ask("hello", nil, far) == 0, "剛進場的人，附近換過的都告訴他")
+    hear({ "OtherMod", "wall", { x = 101, y = 104, z = 0, n = true, s = "map_wood_N", h = 1, i = 0 } })
+    hear({ said[1][1], "wall", { x = 101, y = 104, z = 0, n = true, s = "map_brick_N", h = 1, i = 0 } })
+    check(swapped(D) == "s102", "別的 MOD 的訊息、對不上的圖，都不動")
+    for i, z in ipairs(S.horde) do z.x = 101.2 + i / 10 end
+    S.ticks(16 * 60)
+    check(swapped(S) == "s101 s102", "換到隔壁那面（" .. swapped(S) .. "）")
+    S.remove(S.square(101, 104).objs[1])
+    check(ask("hello", nil) == 1 and ask("wall", { x = 101, y = 104, z = 0 }) == 0, "牆已經倒了就不再說，免得有人又裝回去")
+end
+
+print("看殭屍的速度")
+do
+    local G = boot({ server = true })
+    house(G, "wood")
+    for i = 1, 300 do chaser(G, 300 + i % 30, 300 + i // 30) end
+    G.ticks(140); G.looks = 0
+    G.ticks(125)
+    check(G.looks >= 295 and G.looks <= 305, "300 隻：兩秒看一輪（看了 " .. G.looks .. " 次）")
+    G.looks, G.speed = 0, 5000; G.ticks(1); G.speed = nil
+    check(G.looks >= 295 and G.looks <= 300, "時間過得再快，一個 tick 最多看一輪（看了 " .. G.looks .. " 次）")
+    local n = G.looks
+    G.horde = {}; G.ticks(10); chaser(G, 100, 100); G.ticks(260)
+    check(G.looks > n and G.looks <= n + 3, "殭屍突然全沒了，也不會超出範圍")
+    check(boot({ client = true }).M.updateSiege == nil, "多人的客戶端不做，全由伺服器做")
 end
 
 print("效能：每次更新問引擎幾件事（實機量毫秒，這裡防止又多問）")

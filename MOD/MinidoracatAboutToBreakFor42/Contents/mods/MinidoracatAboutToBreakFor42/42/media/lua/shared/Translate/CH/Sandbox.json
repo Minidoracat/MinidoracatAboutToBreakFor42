@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "快被打破了",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "從破洞開槍",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "你蓋的牆和門破洞後，看得到另一邊，也能開槍打過去。\n殭屍和其他玩家也看得到你，其他玩家還能開槍打進來，但誰都走不過去。\n地圖上原本的門，子彈過不去。"
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "牆破了洞，或你蓋的門破了洞，看得到另一邊，也能開槍打過去。\n殭屍和其他玩家也看得到你，其他玩家還能開槍打進來，但誰都走不過去。\n地圖上原本的門，子彈過不去。",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "自己蓋的磚、石、金屬牆打不壞",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "殭屍照樣會敲，但敲不壞，也不會裂。大槌還是拆得掉。\n關掉就照原版：比木牆耐打，但還是會破。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "殭屍打得壞哪些地圖牆",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "地圖上房子原本的牆，哪些會被殭屍打壞。\n外牆全是木頭的才算木造房子。磚、石、水泥、金屬牆和轉角那一格都打不壞。\n再加上別棟的隔間：其他房子屋裡的木板、石膏隔間也算，外牆還是打不壞。\n殭屍一盯上哪面牆，那面就變成打得壞的，還沒挨打也算，而且會存進存檔：之後改這個選項或移除模組都一樣，玩家也打得壞。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "都打不壞（原版）",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "只有木造房子",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "再加上別棟的隔間",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "殭屍什麼時候敲地圖牆",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "擠在牆邊過不來時：先找門和窗。三隻以上在你那棟的牆邊卡了大約十秒，才開始敲那面牆。\n主動敲近的牆：要來找你的殭屍，一隻就會敲擋在路上的第一面牆，守門窗會變難。\n上一項選「都打不壞」時沒有作用。",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "擠在牆邊過不來時",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "主動敲近的牆"
 }

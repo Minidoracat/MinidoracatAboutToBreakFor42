@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "Prestes a quebrar",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Atirar pelos buracos",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Quando uma parede ou porta que você construiu fica com um buraco, dá para ver e atirar através dele.\nOs zumbis e os outros jogadores também veem você, e os outros jogadores podem atirar por ali. Ninguém consegue passar.\nAs portas que já existiam no mapa não deixam as balas passar."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Quando uma parede, ou uma porta que você construiu, fica com um buraco, dá para ver e atirar através dele.\nOs zumbis e os outros jogadores também veem você, e os outros jogadores podem atirar por ali. Ninguém consegue passar.\nAs portas que já existiam no mapa não deixam as balas passar.",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "Suas paredes de tijolo, pedra e metal aguentam",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "Os zumbis continuam batendo nas paredes de tijolo, pedra e metal que você constrói, mas não conseguem quebrá-las nem rachá-las. A marreta ainda funciona.\nDesligado: como no jogo base, duram mais que a madeira, mas quebram.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "Paredes do mapa que os zumbis podem quebrar",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "Quais paredes das casas que já existiam no mapa os zumbis podem quebrar.\nUma casa só conta como de madeira se todas as paredes externas forem de madeira. Paredes de tijolo, pedra, concreto e metal, e os cantos, nunca quebram.\nE divisórias internas: também as de madeira e gesso dentro de outras casas.\nQuando os zumbis escolhem uma parede, ela fica salva como quebrável, mesmo antes do primeiro golpe. Continua assim se você mudar esta opção ou remover o mod, e os jogadores também podem quebrá-la.",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "Nenhuma (jogo base)",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "Só casas de madeira",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "E divisórias internas",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "Quando os zumbis atacam as paredes do mapa",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "Ao se amontoarem: primeiro procuram portas e janelas. Se três ou mais ficarem presos por uns dez segundos numa parede da sua casa, começam a bater nela.\nA mais próxima: basta um zumbi vindo atrás de você para bater na primeira parede do caminho, e fica mais difícil vigiar portas e janelas.\nNão faz nada se acima estiver \"Nenhuma\".",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "Ao se amontoarem",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "A mais próxima"
 }

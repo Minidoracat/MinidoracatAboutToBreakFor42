@@ -1,5 +1,16 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "快被打破了",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "从破洞开枪",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "你建的墙和门破洞后，看得到另一边，也能开枪打过去。\n僵尸和其他玩家也看得到你，其他玩家还能开枪打进来，但谁都走不过去。\n地图上原本的门，子弹过不去。"
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "墙破了洞，或你建的门破了洞，看得到另一边，也能开枪打过去。\n僵尸和其他玩家也看得到你，其他玩家还能开枪打进来，但谁都走不过去。\n地图上原本的门，子弹过不去。",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls": "自己建的砖、石、金属墙打不坏",
+  "Sandbox_MinidoracatAboutToBreak_HardWalls_tooltip": "僵尸照样会砸，但砸不坏，也不会裂。大锤还是拆得掉。\n关掉就照原版：比木墙耐打，但还是会破。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls": "僵尸打得坏哪些地图墙",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_tooltip": "地图上房子原本的墙，哪些会被僵尸打坏。\n外墙全是木头的才算木造房子。砖、石、水泥、金属墙和转角那一格都打不坏。\n再加上别栋的隔间：其他房子屋里的木板、石膏隔墙也算，外墙还是打不坏。\n僵尸一盯上哪面墙，那面就变成打得坏的，还没挨打也算，而且会存进存档：之后改这个选项或移除模组都一样，玩家也打得坏。",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option1": "都打不坏（原版）",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option2": "只有木造房子",
+  "Sandbox_MinidoracatAboutToBreak_MapWalls_option3": "再加上别栋的隔间",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen": "僵尸什么时候砸地图墙",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_tooltip": "挤在墙边过不来时：先找门和窗。三只以上在你那栋的墙边卡了大约十秒，才开始砸那面墙。\n主动砸近的墙：要来找你的僵尸，一只就会砸挡在路上的第一面墙，守门窗会变难。\n上一项选「都打不坏」时没有作用。",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option1": "挤在墙边过不来时",
+  "Sandbox_MinidoracatAboutToBreak_MapWallsWhen_option2": "主动砸近的墙"
 }
