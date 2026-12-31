@@ -1,8 +1,12 @@
-[b]Doors, windows and walls crack, then break open as zombies pound on them, so you can see at a glance what is about to give way.[/b]
+[b]Doors, windows and the walls you build crack, then break open as zombies pound on them, so you can see at a glance what is about to give way.[/b]
 Walls and doors are exactly as tough as in vanilla, and zombies can't get in until they actually fall. Once a wall or door you built has a hole, you can shoot the zombies outside through it.
 
+[h3]⚠️ Walls: for now, only the ones you build[/h3]
+Walls that come with the map have no health and zombies can't break them, so they never crack or get holes. [b]Doors and windows work everywhere, including the ones that come with the map.[/b]
+A future update may add an option to make the map's own walls work too.
+
 [img]https://images.steamusercontent.com/ugc/18249755732076464822/4A5C1E76A11FDAAC8728F1E9534E7741FD4477F6/[/img]
-[i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
+[i]Zombies pounding on a wall you built: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
 
 Required: no other mods | Single player and multiplayer | Can be added or removed mid-save
 
@@ -33,13 +37,13 @@ When you step inside, the game lowers the walls in front of you, so you could no
 [h2]❓ Common questions[/h2]
 [b]Does the server need it too?[/b] Yes, the server has to have it in its mod list.
 [b]Does anything break more easily?[/b] No. Health and zombie damage are untouched, and a wall with holes is just as tough. Windows in multiplayer are the one exception: in vanilla every player's computer keeps its own count, and a window is back at full health for anyone who leaves and returns. Now everyone shares one count and the damage stays, so a window that has already been hit may break sooner than in vanilla.
-[b]Why do some walls never change?[/b] Walls that come with the map and cannot be broken by zombies have no health to show. Sandbags, barbed wire, pillars, door frames and window frames are not covered either.
+[b]What never changes?[/b] Walls that come with the map, sandbags, barbed wire, pillars, door frames and window frames.
 [b]What about barricaded doors and windows?[/b] Zombies hit the planks first, then the door or window behind them. The planks themselves do not show damage.
 [b]Does it work with Visible Door Damage?[/b] Yes. This mod then draws the doors that come with the map. To leave them to the other mod, turn off "Doors: show damage".
 [b]Does it work with the 3D view (Project Viewpoint)?[/b] Yes, tested in single player. Walls, doors and windows show damage, and you can see through the holes in walls you build. Holes in painted, wallpapered or modded walls are black, and the icons do not appear.
 
 [h2]➕ Also included[/h2]
-Damage shows on open doors too; painted and wallpapered walls crack as well; repaired or replaced pieces look like new; players who join late see windows that were already cracked; sliding and swinging glass doors count too.
+Damage shows on open doors too; painted and wallpapered walls crack as well; players who join late see windows that were already cracked; sliding and swinging glass doors count too.
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]Full guide: what each stage looks like, when repairs still work, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]

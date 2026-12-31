@@ -7,6 +7,9 @@
 
 The mod (Steam Workshop):
 https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
+
+[h3]⚠️ Walls: for now, only the ones you build[/h3]
+Walls that come with the map have no health and zombies can't break them, so they never crack or get holes. [b]Doors and windows work everywhere, including the ones that come with the map.[/b] A future update may add an option to make the map's own walls work too.
 [list]
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
@@ -14,7 +17,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [*] [b]Saves[/b]: the walls, doors and windows in your save are not changed. Add or remove it at any time; without it, they all look vanilla again.
 [/list]
 {{img:wall.gif}}
-[i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
+[i]Zombies pounding on a wall you built: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
 [olist]
 [*] [b]Just enable it[/b]: damaged walls, doors and windows change on their own, no keys to press.
 [*] [b]Cracks[/b]: less than 80% health left. Time to repair.
@@ -42,7 +45,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 {{img:walls.jpg}}
 [i]Left to right: wood, log, metal, brick, stone and plaster walls, three of each: intact, cracked, nearly broken.[/i]
 [list]
-[*] [b]What changes[/b]: the walls you build, tall and low fences, metal bars and wire mesh.
+[*] [b]What changes[/b]: only the walls, tall and low fences, metal bars and wire mesh you build yourself. Walls that come with the map do not.
 [*] [b]Not all the same[/b]: each kind of wall has three different sets of holes.
 [*] [b]Painted or wallpapered walls[/b]: crack too.
 [*] [b]Walls with holes still hold[/b]: until the whole wall falls, neither you nor the zombies can get through. Bullets and eyes can, see "Shooting Through Holes".
