@@ -45,13 +45,13 @@ local PROPS = {
     fixtures_doors_01_5 = { doorN = true }, fixtures_doors_01_7 = { doorW = true }, mod_door_1 = { doorN = true, Material = "Wood" },
     fixtures_doors_01_109 = { doorN = true }, fixtures_doors_01_111 = { doorN = true, open = true }, -- 打開的那張，旗標是引擎開機時補的（IsoWorld.java:1507-1512）
     mod_garage_1 = { GarageDoor = "2", WallN = true },
-    carpentry_01_57 = { doorN = true }, carpentry_01_59 = { doorW = true, open = true }, fixtures_doors_01_53 = { doorN = true, doorTrans = "" },
+    carpentry_01_57 = { doorN = true }, carpentry_01_56 = { doorW = true }, walls_exterior_wooden_01_24 = { WallW = true }, carpentry_01_59 = { doorW = true, open = true }, fixtures_doors_01_53 = { doorN = true, doorTrans = "" },
     fencing_01_57 = { WallN = true, transparentN = true, exterior = true },
     walls_garage_01_3 = { GarageDoor = "1", WallN = true }, walls_garage_01_4 = { GarageDoor = "2", WallN = true }, walls_garage_01_5 = { GarageDoor = "3", WallN = true },
 }
 
 local function boot(opt)
-    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, shoot = true, recalcs = 0, lights = 0 }
+    local G = { log = {}, sent = {}, events = {}, squares = {}, windows = {}, draws = {}, players = opt.players or 1, x = 100, y = 100, zoom = 1, recalcs = 0, lights = 0 }
     local env = setmetatable({}, { __index = _G })
     G.env = env
     local function fire(n, ...) for _, f in ipairs({ table.unpack(G.events[n] or {}) }) do f(...) end end
@@ -69,18 +69,22 @@ local function boot(opt)
     env.instanceof = function(o, n) return o.class == n end
     env.getTimestampMs = function() return now + skew end
     env.GameTime = { getServerTimeMills = function() assert(opt.server, "客戶端對時前是 0"); return now end }
-    -- 只認沙盒檔裡真的有的選項；SandboxVars 不給，讀錯來源就會停下來
+    -- 選項和預設值照沙盒檔；SandboxVars 不給，讀錯來源就會停下來
     env.getSandboxOptions = function() return class("SandboxOptions", { getOptionByName = function(_, n)
-        local f = assert(io.open(ROOT .. "sandbox-options.txt", "rb"))
-        assert(f:read("a"):find("option " .. n .. "\n", 1, true), "沙盒檔裡沒有 " .. n)
-        f:close()
+        if G.shoot == nil then
+            local f = assert(io.open(ROOT .. "sandbox-options.txt", "rb"))
+            local t = f:read("a"):gsub("\r", "")
+            f:close()
+            assert(t:find("^VERSION = 1,\n"), "沙盒檔第一行要是版本")
+            G.shoot = assert(t:match("option " .. n:gsub("%.", "%%.") .. "\n{\n%s*type = boolean,\n%s*default = (%a+),"), "沙盒檔裡沒有 " .. n) == "true"
+        end
         return class("SandboxOption", { getValue = function() return G.shoot end })({})
     end })({}) end
     env.invalidateLighting = function() G.lights = G.lights + 1 end
     env.isServer = function() return opt.server == true end
     env.isClient = function() return opt.client == true end
     env.IsoFlagType = setmetatable({}, { __index = function(_, k) return k end })
-    env.IsoDirections, env.UIFont, env.FBORenderChunk = { N = "N" }, { Small = "small" }, { DIRTY_OBJECT_MODIFY = 1 }
+    env.IsoDirections, env.UIFont, env.FBORenderChunk = { N = "N", W = "W" }, { Small = "small" }, { DIRTY_OBJECT_MODIFY = 1 }
 
     -- ------------------------------------------------------------ 圖塊
     local Props = class("Props", { has = function(s, k) return s.f[k] ~= nil end, get = function(s, k) return s.f[k] end,
@@ -139,18 +143,38 @@ local function boot(opt)
         getObjects = function(s) return List{ a = s.objs } end, getSpecialObjects = function(s) return List{ a = s.objs } end, getMovingObjects = function(s) return List{ a = s.moving } end,
         haveFire = function(s) return s.fire end, getPlayerCutawayFlag = function(s) return s.cut end,
         RecalcAllWithNeighbours = function(s, all) assert(all == true); G.recalcs = G.recalcs + 1; s:engine() end,
-        -- 引擎重算這一格：看當下每個物件的圖塊，記下看不看得過去（之後圖塊再變也不會自己更新）
-        engine = function(s)
-            s.clear = true
-            for _, o in ipairs(s.objs) do
-                local f = o.spr.p.f
-                if (f.WallN or f.doorN) and not f.transparentN and not (f.doorTrans and o.class ~= "IsoDoor") then s.clear = false end
+        getProperties = function(s) return s.p end,
+        getAdjacentSquare = function(s, d) return G.square(s.x - (d == "W" and 1 or 0), s.y - (d == "N" and 1 or 0)) end,
+        -- 格子的旗標＝當下每個物件的圖塊加起來（IsoGridSquare.java:7216）；之後圖塊再變也不會自己更新
+        RecalcProperties = function(s)
+            s.p = Props{ keys = true, f = {} }
+            for _, o in ipairs(s.objs) do for k, v in pairs(o.spr.p.f) do s.p.f[k] = v end end
+        end,
+        -- 牆看不看得過去，兩邊的格子各記一份（IsoGridSquare.java:7061-7078、7414）
+        ReCalculateVisionBlocked = function(s, o)
+            assert(math.abs(s.x - o.x) + math.abs(s.y - o.y) == 1, "只準備了隔壁那格")
+            local d, own = s.y ~= o.y and "N" or "W", (s.x > o.x or s.y > o.y) and s or o
+            s.blocked[o] = own.p.f["Wall" .. d] ~= nil and own.p.f["transparent" .. d] == nil
+        end,
+        engine = function(s) -- 整格重算
+            s:RecalcProperties()
+            for _, d in ipairs({ "N", "W" }) do
+                local o = s:getAdjacentSquare(d)
+                s:ReCalculateVisionBlocked(o)
+                o:ReCalculateVisionBlocked(s)
             end
         end })
     function G.square(x, y)
         local k = x .. "," .. y
-        G.squares[k] = G.squares[k] or Square{ x = x, y = y, objs = {}, moving = {}, fire = false, cut = 0, clear = true }
+        G.squares[k] = G.squares[k] or Square{ x = x, y = y, objs = {}, moving = {}, fire = false, cut = 0, p = Props{ keys = true, f = {} }, blocked = {} }
         return G.squares[k]
+    end
+    -- 視線、子彈過不過得去這個東西。關著的門每次直接看圖塊（IsoThumpable.java:951）；地圖上的門不管怎樣都擋子彈（CombatManager.java:2092）
+    function G.clear(o)
+        if o.spr.p.f.doorN or o.spr.p.f.doorW and not o.spr.p.f.open then return o.class ~= "IsoDoor" and o.spr.p.f.doorTrans ~= nil end
+        local a = o.sq
+        local b = a:getAdjacentSquare(o.north and "N" or "W")
+        return not a.blocked[b] and not b.blocked[a]
     end
     local Obj = {
         getX = function(s) return s.sq.x end, getY = function(s) return s.sq.y end, getZ = function() return 0 end, getSquare = function(s) return s.sq end, getNorth = function(s) return s.north end,
@@ -308,9 +332,9 @@ do
     view = true; G.ticks(40)
     check(own.spr ~= orig and worn(own) == before, "3D 視角裡可建造的牆，洞還是真的")
     check(worn(paint):find("_2 ") and not worn(paint):find("_h%d"), "3D 視角裡上漆的牆，洞改成塗黑")
-    check(paint.sq.clear and paint.spr ~= plaster, "塗黑只是畫法，照樣看得過去、打得過去")
+    check(G.clear(paint) and paint.spr ~= plaster, "塗黑只是畫法，照樣看得過去、打得過去")
     G.shoot = false; G.ticks(40)
-    check(not paint.sq.clear and not own.sq.clear, "沙盒關掉就都過不去")
+    check(not G.clear(paint) and not G.clear(own), "沙盒關掉就都過不去")
     G.shoot = true; G.ticks(40)
     own.sq.fire = true; G.ticks(40)
     check(own.spr == orig and worn(own):find("_2 "), "3D 視角裡著火，一樣換回原本的牆")
@@ -415,69 +439,109 @@ do
     local w = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 101, 100, { h = 41 })
     local orig = w.spr
     G.start(); G.ticks(40)
-    check(not w.sq.clear and G.recalcs == 0 and G.lights == 0, "只裂開：過不去，也不叫引擎重算")
+    check(not G.clear(w) and G.recalcs == 0 and G.lights == 0, "只裂開：過不去，也不叫引擎重算")
     w.h = 40; G.ticks(40)
     local f = w.spr.p.f
-    check(w.sq.clear and G.recalcs == 1 and G.lights == 1, "破洞：看得過去，格子重算一次、視野清一次")
+    check(G.clear(w) and G.recalcs == 1 and G.lights == 1, "破洞：看得過去，格子重算一次、視野清一次")
     check(f.SpearOnlyAttackThrough and f.exterior and f.WallN, "棍棒過不去、屋裡照樣切低、還是一面牆")
     check(not orig.p.f.transparentN and not orig.p.f.SpearOnlyAttackThrough and not orig.p.f.exterior, "原本的圖塊沒被動到，別的完好的牆不受影響")
     G.ticks(200)
     check(G.recalcs == 1 and G.lights == 1, "沒變化就不再重算")
     w.spr = orig; w.sq:engine(); G.ticks(40)
-    check(w.spr ~= orig and w.sq.clear, "引擎或別的 MOD 換回原本的牆面，我們換回來後也重新算過")
+    check(w.spr ~= orig and G.clear(w), "引擎或別的 MOD 換回原本的牆面，我們換回來後也重新算過")
     w.sq.fire = true; G.ticks(40)
-    check(not w.sq.clear, "著火時換回原本的牆，過不去")
+    check(not G.clear(w), "著火時換回原本的牆，過不去")
     w.sq.fire = false; G.ticks(40)
-    check(w.sq.clear, "火滅了又過得去")
+    check(G.clear(w), "火滅了又過得去")
     w.spr = G.env.getSprite("walls_interior_house_01_5"); w.sq:engine(); G.ticks(40)
-    check(w.sq.clear and w.spr.n == "walls_interior_house_01_5", "上漆的牆也一樣")
+    check(G.clear(w) and w.spr.n == "walls_interior_house_01_5", "上漆的牆也一樣")
     G.set("walls", false); G.ticks(40)
-    check(w.sq.clear and worn(w):find("_h%d"), "關掉牆的外觀：規則不變，打得過去的洞還是看得到")
+    check(G.clear(w) and worn(w):find("_h%d"), "關掉牆的外觀：規則不變，打得過去的洞還是看得到")
     w.h = 60; G.ticks(40)
-    check(not w.sq.clear and worn(w) == "", "修到只剩裂開：過不去，外觀關著就什麼都不畫")
+    check(not G.clear(w) and worn(w) == "", "修到只剩裂開：過不去，外觀關著就什麼都不畫")
     w.h = 10; G.ticks(40); G.shoot = false; G.ticks(40)
-    check(not w.sq.clear and worn(w) == "" and w.spr == G.env.getSprite("walls_interior_house_01_5"), "中途關掉沙盒選項就還原")
+    check(not G.clear(w) and worn(w) == "" and w.spr == G.env.getSprite("walls_interior_house_01_5"), "中途關掉沙盒選項就還原")
     G.shoot = true; G.ticks(40)
-    check(w.sq.clear, "中途打開又過得去")
+    check(G.clear(w), "中途打開又過得去")
     w.h = 100; G.ticks(40)
-    check(not w.sq.clear and w.spr == G.env.getSprite("walls_interior_house_01_5"), "修好就過不去")
+    check(not G.clear(w) and w.spr == G.env.getSprite("walls_interior_house_01_5"), "修好就過不去")
 
     local fence = G.put("IsoThumpable", "fencing_01_57", 103, 100, { h = 10 })
     PROPS.mod_open_wall = { WallN = true, transparentN = true, exterior = true, Material = "Wood" }
     local open = G.put("IsoThumpable", "mod_open_wall", 104, 100, { h = 10 })
     G.ticks(60)
     local n = G.recalcs
-    check(open.spr ~= G.env.getSprite("mod_open_wall") and open.sq.clear and not open.spr.p.f.SpearOnlyAttackThrough, "本來就看得透的牆不加任何東西（棍棒照原版）")
+    check(open.spr ~= G.env.getSprite("mod_open_wall") and G.clear(open) and not open.spr.p.f.SpearOnlyAttackThrough, "本來就看得透的牆不加任何東西（棍棒照原版）")
     G.shoot = false; G.ticks(60)
-    check(open.sq.clear and open.spr.p.f.transparentN and open.spr.p.f.exterior and fence.sq.clear and G.recalcs == n, "關掉沙盒選項，也不會把它原本的旗標拿掉")
+    check(G.clear(open) and open.spr.p.f.transparentN and open.spr.p.f.exterior and G.clear(fence) and G.recalcs == n, "關掉沙盒選項，也不會把它原本的旗標拿掉")
     G.shoot = true; G.ticks(60)
 
     local own = G.put("IsoThumpable", "carpentry_01_57", 101, 103, { h = 20, door = true })
     local map = G.put("IsoDoor", "carpentry_01_57", 103, 103, { h = 20 })
     local glass = G.put("IsoThumpable", "fixtures_doors_01_53", 105, 103, { h = 20, door = true })
     G.ticks(120)
-    check(own.sq.clear and own.spr.p.f.doorTrans and own.spr.id == G.env.getSprite("carpentry_01_57").id, "自己蓋的門破洞：過得去，編號不變")
+    check(G.clear(own) and own.spr.p.f.doorTrans and own.spr.id == G.env.getSprite("carpentry_01_57").id, "自己蓋的門破洞：過得去，編號不變")
     check(map.spr ~= own.spr and not map.spr.p.f.doorTrans and map.spr.n == own.spr.n and map.spr ~= G.env.getSprite("carpentry_01_57"), "同一種圖塊的地圖門：有破洞的樣子，但還是過不去")
-    local me, other = { class = "IsoPlayer", isLocalPlayer = function() return true end }, { class = "IsoPlayer", isLocalPlayer = function() return false end }
-    local function weapon(v) return { canAttackPierceTransparentWall = function() return v end } end
-    G.fire("OnWeaponSwingHitPoint", me, weapon(true))
-    check(own.spr.p.f.doorTrans, "開槍時門上的洞還在")
-    G.fire("OnWeaponSwingHitPoint", other, weapon(false))
-    check(own.spr.p.f.doorTrans, "別人揮棍棒不影響這台")
+    -- 拿不同的東西打下去：push＝推人
+    local function hit(class, weapon, push, x)
+        G.fire("OnWeaponSwingHitPoint", { class = "IsoPlayer", isLocalPlayer = function() return class == "me" end, isDoShove = function() return push or false end,
+            getX = function() return x or 101.5 end, getY = function() return 101.05 end, getZ = function() return 0 end }, { canAttackPierceTransparentWall = function() return weapon == "gun" end })
+    end
+    w.h = 10
+    local far = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 111, 100, { h = 10 })
+    G.ticks(120)
+    hit("me", "gun")
+    check(G.clear(own) and G.clear(w), "開槍時洞還在")
+    hit("other", "bat")
+    check(G.clear(own) and G.clear(w), "別人揮棍棒不影響這台")
     n = G.recalcs
-    G.fire("OnWeaponSwingHitPoint", me, weapon(false))
-    check(not own.spr.p.f.doorTrans and glass.spr.p.f.doorTrans and w.sq.clear == false, "自己揮棍棒、推人：那一刻門當作沒有洞；本來就有玻璃的門不動")
+    hit("me", "bat")
+    check(not G.clear(own) and G.clear(glass), "自己揮棍棒：那一刻門當作沒有洞；本來就有玻璃的門不動")
+    check(not G.clear(w) and G.clear(far) and w.spr.p.f.transparentN, "近處的破牆也一樣（退一步、隔著中間那格打也過不去），遠處的牆和共用的圖塊不動")
+    hit("me", "gun")
+    check(G.clear(own) and G.clear(w), "分割畫面：同一個 tick 裡前一位揮棍棒，後一位開槍照樣打得過去")
+    hit("me", "gun", true)
+    check(not G.clear(own) and not G.clear(w), "手上拿著槍推人，也過不去")
     G.ticks(1)
-    check(own.spr.p.f.doorTrans and G.recalcs == n, "下一個 tick 放回來，不必重算格子")
-    G.fire("GrappleGrabCollisionCheck", me, weapon(true))
-    check(not own.spr.p.f.doorTrans, "抓人不管手上拿什麼都過不去")
+    check(G.clear(own) and G.clear(w) and G.recalcs == n, "下一個 tick 放回來，不必整格重算")
+    G.fire("GrappleGrabCollisionCheck", { class = "IsoPlayer", isLocalPlayer = function() return true end, getX = function() return 101.5 end, getY = function() return 100.5 end, getZ = function() return 0 end }, {})
+    check(not G.clear(own) and not G.clear(w), "抓人不管手上拿什麼都過不去")
     G.shoot = false; G.ticks(120)
-    check(not own.spr.p.f.doorTrans and not own.sq.clear, "剛好在揮的時候關掉沙盒選項，也不會把洞放回來")
+    check(not own.spr.p.f.doorTrans and not G.clear(own), "剛好在揮的時候關掉沙盒選項，也不會把洞放回來")
     G.shoot = true; G.ticks(120)
     own.spr = G.env.getSprite("carpentry_01_59"); own.sq:engine(); G.ticks(1)
     check(own.spr.p.f.doorTrans and own.spr.n == "carpentry_01_59", "打開門，馬上換成打開的破洞樣子")
     G.set("doors", false); G.ticks(60)
     check(own.spr.p.f.doorTrans and map.spr == G.env.getSprite("carpentry_01_57"), "關掉門的外觀：自己蓋的門還看得到洞，地圖門還原")
+    local swapped = G.put("IsoThumpable", "mod_door_1", 107, 103, { h = 20, door = true })
+    G.ticks(120)
+    check(not G.clear(swapped), "MOD 的平面門沒有挖空")
+    swapped.spr = G.env.getSprite("carpentry_01_57"); G.ticks(120)
+    check(G.clear(swapped), "別的 MOD 把它換成有挖空的門：關掉外觀的人也照現在的樣子算")
+
+    -- 朝西的，和同一格的兩面牆
+    local wd = G.put("IsoThumpable", "carpentry_01_56", 101, 106, { h = 20, door = true, north = false })
+    local cn = G.put("IsoThumpable", "walls_exterior_wooden_01_25", 103, 106, { h = 20 })
+    local cw = G.put("IsoThumpable", "walls_exterior_wooden_01_24", 103, 106, { h = 60, north = false })
+    G.ticks(120)
+    check(G.clear(wd), "朝西的門破洞：過得去")
+    check(G.clear(cn) and not G.clear(cw), "同一格兩面牆，只有破洞的那面過得去")
+    cw.h = 20; G.ticks(120)
+    check(G.clear(cn) and G.clear(cw) and cw.spr.p.f.transparentW and not cw.spr.p.f.transparentN, "朝西的牆破洞：過得去")
+    G.shoot = false; G.ticks(120)
+    check(not G.clear(cn) and not G.clear(cw), "關掉沙盒選項：兩面都過不去")
+    G.set("walls", true)
+    local corners = {} -- 三組：不管巡到哪裡，總有一組是北牆先看
+    for i = 1, 3 do
+        corners[i] = { G.put("IsoThumpable", "walls_exterior_wooden_01_25", 103 + i * 2, 109, { h = 20 }), G.put("IsoThumpable", "walls_exterior_wooden_01_24", 103 + i * 2, 109, { h = 20, north = false }) }
+    end
+    G.ticks(120)
+    G.shoot = true
+    for _, c in ipairs(corners) do c[2].h = 100 end
+    G.ticks(120)
+    local right = 0
+    for _, c in ipairs(corners) do if G.clear(c[1]) and not G.clear(c[2]) then right = right + 1 end end
+    check(right == 3, "打開選項的同時西牆剛好修好：同一格的北牆先重算，也不會讓西牆留著洞（" .. right .. "/3）")
 end
 
 print("效能：每次更新問引擎幾件事（實機量毫秒，這裡防止又多問）")
@@ -501,12 +565,17 @@ do
     asked = 0; G.M.updateWalls()
     check(asked <= 2 * 50, "完好的牆只問在不在、血量（這次問了 " .. asked .. " 件）")
     for _, o in ipairs(all) do o.h = 5 end
-    G.ticks(40)
+    local odd = 0
+    for _ = 1, 40 do
+        local was, lit = G.recalcs, G.lights
+        G.ticks(1)
+        if (G.recalcs > was) ~= (G.lights > lit) or G.lights > lit + 1 or G.recalcs > was + 50 then odd = odd + 1 end
+    end
     asked = 0; G.M.updateWindows()
     check(asked <= 60 * 5, "裂過的窗沒變就不重算（這次問了 " .. asked .. " 件）")
     asked = 0; G.M.updateWalls()
     check(asked <= 50 * 6, "破過的牆沒變就不重算（這次問了 " .. asked .. " 件）")
-    check(G.recalcs == 300 and G.lights <= 6, "300 面一起破：每格重算一次（" .. G.recalcs .. "），視野每個 tick 最多清一次（" .. G.lights .. "）")
+    check(G.recalcs == 300 and odd == 0, "300 面一起破：每格重算一次（" .. G.recalcs .. "），一個 tick 最多 50 格；有重算的那個 tick 清一次視野，沒有就不清")
 end
 
 print("窗：裂痕、破掉、關掉選項；小圖示")

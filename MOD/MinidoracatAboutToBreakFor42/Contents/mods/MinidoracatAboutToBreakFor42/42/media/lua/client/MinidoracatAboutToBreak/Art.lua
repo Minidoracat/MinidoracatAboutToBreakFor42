@@ -183,11 +183,19 @@ function Art.setShoot(v)
     Art.shoot = v
     for s in pairs(passes) do switch(s, v) end
 end
--- 自己蓋的門沒有「只有槍、矛、刀過得去」這種旗標，棍棒、推、抓也會隔著門打到。揮下去的那一刻先當它沒有洞（v＝false），之後再放回來
+-- 揮棍棒、推、抓的那一刻先當它沒有洞（v＝false），之後再放回來（v＝true）。門：引擎每次直接看圖塊
 function Art.doorHoles(v)
     for s, add in pairs(passes) do
         if add[1] == "doorTrans" then switch(s, v) end
     end
+end
+-- 牆：記在兩邊那兩格上，只改這一面，不動大家共用的圖塊
+function Art.wallHole(sq, north, v)
+    local other = sq:getAdjacentSquare(north and IsoDirections.N or IsoDirections.W)
+    if not other then return end
+    if v then sq:RecalcProperties() else sq:getProperties():unset(north and IsoFlagType.transparentN or IsoFlagType.transparentW) end
+    sq:ReCalculateVisionBlocked(other)
+    other:ReCalculateVisionBlocked(sq)
 end
 
 -- 原版把柵欄、鐵絲網、金屬牆標成半透明（tileGeometry.txt 的 Translucent）：引擎留到最後才畫，而且不占深度。
@@ -293,7 +301,7 @@ local function variant(x, y)
 end
 
 -- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑：fire 連圖塊也不借，dark 照借（規則不變，只是畫不出洞）。
--- k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝真的有洞、看得穿、k.pass＝引擎當它看得透
+-- k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝真的有洞、看得穿、k.pass＝引擎當它看得透、k.stale＝剛切過沙盒選項，格子要重算
 function Art.wear(o, k, st, flat)
     local spr, north = o:getSprite(), o:getNorth()
     local name = spr and spr:getName()
@@ -318,7 +326,7 @@ function Art.wear(o, k, st, flat)
     if not mine and spr and spr == k.mine then want = getSprite(name) end -- 不是我們那塊：開關門、上漆時引擎已經換掉了，不要換回舊的
     if want ~= spr then o:setSprite(want) end
     local pass = Art.shoot and mine and passes[mine] ~= nil or false
-    if pass ~= (k.pass or false) or pass and want ~= spr then recalc(o) end -- 開關門、上漆時引擎自己照原本的圖塊算過一次，換回來要再算
-    k.mine, k.hole, k.pass = mine or nil, hole, pass
+    if pass ~= (k.pass or false) or k.stale and k.mine and passes[k.mine] or pass and want ~= spr then recalc(o) end -- 開關門、上漆時引擎自己照原本的圖塊算過一次，換回來要再算
+    k.mine, k.hole, k.pass, k.stale = mine or nil, hole, pass, false
     k.mark = Art.overlays(o, key, foot, north)
 end

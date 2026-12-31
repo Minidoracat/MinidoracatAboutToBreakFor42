@@ -46,8 +46,7 @@ local function add(o)
     local b = name and Art.base(name, spr)
     if not b then return end
     door = door or o:isDoor()
-    -- rule＝破洞後看得過去、打得過去的那些：牆，和玩家自己蓋的門
-    known[o] = { door = door, kind = door and "doors" or "walls", group = b.group, rule = b.hole or b.door and b.door.tex ~= "fences" and not instanceof(o, "IsoDoor") }
+    known[o] = { door = door, kind = door and "doors" or "walls", group = b.group }
     list[#list + 1] = o
 end
 
@@ -94,10 +93,18 @@ local function condition(o, k)
     return c
 end
 
+-- 破洞後看得過去、打得過去的那些：牆，和玩家自己蓋的門。別的 MOD 可能把同一個東西換成另一種圖塊，所以每次照現在的看
+local function passable(o)
+    local spr = o:getSprite()
+    local name = spr and spr:getName()
+    local b = name and Art.base(name, spr)
+    return b and (b.hole or b.door and b.door.tex ~= "fences" and not instanceof(o, "IsoDoor"))
+end
+
 local in3D = false -- 現在是 Viewpoint（第一、第三人稱 MOD）的視角：沒有挖空圖的牆，洞改成塗黑（Art.punched）
 local function check(o, k)
     local st = M.stage(condition(o, k))
-    if not on[k.kind] and not (st == 2 and k.rule and Art.shoot) then st = 0 end -- 關掉外觀的人，打得過去的洞還是要看得到
+    if not on[k.kind] and not (st == 2 and Art.shoot and passable(o)) then st = 0 end -- 關掉外觀的人，打得過去的洞還是要看得到
     if st == 0 and not k.st then return end -- 絕大多數到這裡就結束
     -- 著火時換回原本的牆：燒毀後變成哪張焦圖記在圖塊上，向別的 MOD 的牆借不到，沒有的話牆會直接消失（IsoGridSquare.java:6280）
     local flat = st == 2 and not k.door and (o:getSquare():haveFire() and "fire" or in3D and not Art.punched(o:getSprite()) and "dark") or false
@@ -157,21 +164,47 @@ local function rule()
     local v = getSandboxOptions():getOptionByName("MinidoracatAboutToBreak.ShootThrough"):getValue()
     if v == Art.shoot then return end
     Art.setShoot(v)
-    for _, o in ipairs(list) do known[o].spr = nil end -- 輪到的時候重看一次
+    for _, o in ipairs(list) do -- 輪到的時候重看一次。輪到之前格子可能被旁邊的東西帶著重算過，所以連格子也再算一次
+        local k = known[o]
+        k.spr, k.stale = nil, true
+    end
 end
 
--- 棍棒、推、抓：算打到誰之前先把門上的洞收起來，下一個 tick 放回去
-local blunt = false
-local function dull(chr)
-    if not Art.shoot or not instanceof(chr, "IsoPlayer") or not chr:isLocalPlayer() then return end
-    blunt = true
-    Art.doorHoles(false)
+-- 棍棒、推、抓不能穿過洞：算打到誰之前先把洞收起來，下一次攻擊或下一個 tick 放回去。
+-- 牆多半已經有 SpearOnlyAttackThrough 擋著，但引擎只看雙方腳下那兩格（IsoGridSquare.java:642），拿長武器退一步、隔著中間那格就漏掉，所以附近的破牆也一起收
+-- shortcut: 玩家自己打開引擎的 Threading.Animation（預設關）時，事件會晚一步才到，棍棒打得過門；原版預設打開時要改
+local dulled = false -- 收起來的牆 { 格子, 朝北 }
+local function sharpen()
+    if not dulled then return end
+    Art.doorHoles(Art.shoot)
+    for _, w in ipairs(dulled) do Art.wallHole(w[1], w[2], true) end
+    dulled = false
 end
+local function dull(chr)
+    if not Art.shoot then return end
+    Art.doorHoles(false)
+    dulled = dulled or {}
+    local cell, x, y, z = getCell(), math.floor(chr:getX()) - 2, math.floor(chr:getY()) - 2, math.floor(chr:getZ())
+    for i = 0, 24 do
+        local sq = cell:getGridSquare(x + i % 5, y + math.floor(i / 5), z)
+        local objs = sq and sq:getSpecialObjects()
+        for n = 0, (objs and objs:size() or 0) - 1 do
+            local o = objs:get(n)
+            local k = known[o]
+            if k and k.pass and not k.door then
+                dulled[#dulled + 1] = { sq, o:getNorth() }
+                Art.wallHole(sq, o:getNorth(), false)
+            end
+        end
+    end
+end
+local function mine(chr) return instanceof(chr, "IsoPlayer") and chr:isLocalPlayer() end
 Events.OnWeaponSwingHitPoint.Add(function(chr, weapon)
-    if not weapon:canAttackPierceTransparentWall(chr, weapon) then dull(chr) end
+    if not mine(chr) then return end
+    if chr:isDoShove() or not weapon:canAttackPierceTransparentWall(chr, weapon) then dull(chr) else sharpen() end -- 分割畫面：同一個 tick 裡，前一位揮棍棒、後一位開槍
 end)
 LuaEventManager.AddEvent("GrappleGrabCollisionCheck") -- 引擎會發這個事件，但沒有登記名字（SwipeStatePlayer.java:483）
-Events.GrappleGrabCollisionCheck.Add(dull)
+Events.GrappleGrabCollisionCheck.Add(function(chr) if mine(chr) then dull(chr) end end)
 
 local phase = 0
 local function lookThrough()
@@ -196,10 +229,7 @@ end
 -- ---------------------------------------------------------------- 每 tick
 function M.updateWalls()
     if not M.running then return end
-    if blunt then
-        blunt = false
-        Art.doorHoles(Art.shoot)
-    end
+    sharpen()
     rule()
     lookAround()
     in3D = Viewpoint ~= nil and Viewpoint.Loot ~= nil and Viewpoint.Loot.viewOn()

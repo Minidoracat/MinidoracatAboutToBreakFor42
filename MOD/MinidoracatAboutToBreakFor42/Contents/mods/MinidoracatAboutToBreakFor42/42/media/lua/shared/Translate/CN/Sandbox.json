@@ -1,5 +1,5 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "快被打破了",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "从破洞开枪",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "你建的墙和门破洞后，看得到另一边，也能开枪打过去。\n僵尸和其他玩家同样看得到你、打得到你，但谁都走不过去。\n地图上原本的门，子弹过不去。"
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "你建的墙和门破洞后，看得到另一边，也能开枪打过去。\n僵尸和其他玩家也看得到你，其他玩家还能开枪打进来，但谁都走不过去。\n地图上原本的门，子弹过不去。"
 }

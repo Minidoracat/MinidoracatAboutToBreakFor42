@@ -1,5 +1,5 @@
 {
   "Sandbox_MinidoracatAboutToBreak": "A punto de romperse",
   "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Disparar por los agujeros",
-  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Cuando un muro o una puerta que hayas construido tiene un agujero, puedes ver y disparar a través de él.\nLos zombis y los demás jugadores también te ven y te pueden disparar por ahí. Nadie puede pasar.\nLas puertas que ya estaban en el mapa no dejan pasar las balas."
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Cuando un muro o una puerta que hayas construido tiene un agujero, puedes ver y disparar a través de él.\nLos zombis y los demás jugadores también te ven, y los demás jugadores pueden dispararte por ahí. Nadie puede pasar.\nLas puertas que ya estaban en el mapa no dejan pasar las balas."
 }
