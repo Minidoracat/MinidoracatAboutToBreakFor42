@@ -25,7 +25,7 @@ Walls that come with the map have no health and zombies can't break them, so the
 [/olist]
 === 🧰 What Cracks and Holes Mean
 {{img:row.gif}}
-[i]Left to right: brick wall, wooden wall, wooden door, storefront window, stone wall, going from intact to cracked to nearly broken.[/i]
+[i]Left to right: wooden wall, wooden door, storefront window, going from intact to cracked to nearly broken.[/i]
 [table]
 [tr][th]Health left[/th][th]Walls, fences, doors[/th][th]Windows, glass doors[/th][/tr]
 [tr][td]Above 80%[/td][td]Same as vanilla[/td][td]Same as vanilla[/td][/tr]
@@ -43,7 +43,7 @@ Walls that come with the map have no health and zombies can't break them, so the
 [/list]
 === 🧰 Walls and Fences
 {{img:walls.jpg}}
-[i]Left to right: wood, log, metal, brick, stone and plaster walls, three of each: intact, cracked, nearly broken.[/i]
+[i]Wooden walls on the left, log walls on the right, three of each: intact, cracked, nearly broken.[/i]
 [list]
 [*] [b]What changes[/b]: only the walls, tall and low fences, metal bars and wire mesh you build yourself. Walls that come with the map do not.
 [*] [b]Not all the same[/b]: each kind of wall has three different sets of holes.
@@ -54,9 +54,9 @@ Walls that come with the map have no health and zombies can't break them, so the
 {{img:door.gif}}
 [i]Zombies pounding on a door: it cracks, breaks open, and then they walk in.[/i]
 {{img:doors.jpg}}
-[i]Doors you build and doors that come with the map, three of each: intact, cracked, nearly broken.[/i]
+[i]Left half: wooden doors you build. Right half: wooden doors that come with the map. Three of each: intact, cracked, nearly broken.[/i]
 {{img:gates.jpg}}
-[i]A garage door in all three states, and a double gate intact and nearly broken.[/i]
+[i]A double gate, intact and nearly broken.[/i]
 [list]
 [*] [b]What changes[/b]: single doors, fence gates, double gates and garage doors, both the ones you build and the ones on the map.
 [*] [b]Open doors[/b]: show their damage too.
@@ -65,6 +65,8 @@ Walls that come with the map have no health and zombies can't break them, so the
 [*] [b]Double gates[/b]: each half goes by its own most damaged section.
 [/list]
 === 🧰 Shooting Through Holes
+{{img:shoot.gif}}
+[i]Once the wall has holes, you can drop the zombies outside through them while the wall still stands.[/i]
 [list]
 [*] [b]Where it works[/b]: the walls and single doors you build, once they have holes at 40% health or less.
 [*] [b]Where it does not[/b]: doors that come with the map (closed, they stop every bullet), fence gates, double gates and garage doors. Wire mesh, metal bars and anything else you could already see through works as in vanilla.
@@ -147,6 +149,8 @@ Walls that come with the map have no health and zombies can't break them, so the
 [*] To leave them to the other mod, turn off "Doors: show damage" in the settings.
 [/list]
 [h3]Does it work with mods that cover windows and doors?[/h3]
+{{img:pair.gif}}
+[i]The windows are covered with Cover Any Door & Window, zombies knock holes in the wall, and you shoot them through the holes.[/i]
 [list]
 [*] Tested in single player with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]Cover Any Door & Window[/url]: the cover is drawn over the cracks, and you see them when you open it. Not tested together in multiplayer yet.
 [/list]

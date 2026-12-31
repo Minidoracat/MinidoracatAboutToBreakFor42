@@ -12,11 +12,12 @@
 
 [h2]✨ 四个重点[/h2]
 [h3]墙和门会破洞，看得到后面[/h3]
-[img]https://images.steamusercontent.com/ugc/11735863878215851675/3A069B9AA0BDB839ABD5DCA2640B6B5ACCA46745/[/img]
+[img]https://images.steamusercontent.com/ugc/15097871401583991143/9DAC8DC9C7F8557F5D83074209A35A9BECC3B6B5/[/img]
 [i]左边是原版，右边是装了之后。两边血量一样，都只剩两成。[/i]
 剩八成血量时裂开，剩四成时破洞，还看得到正在打墙的丧尸。你建的木、原木、金属、砖、石、灰泥墙各有自己的破法；栅栏、单扇门、栅栏门、双扇大门、车库门也都有。
 
 [h3]从破洞开枪[/h3]
+[img]https://images.steamusercontent.com/ugc/17826123545380256264/6EE49E8429F37F59B0859AEFC9E315AC63284A79/[/img]
 你建的墙和单扇门破洞后，子弹打得过去。小心，丧尸和其他玩家也会从洞看到你，不过谁都走不过去。地图上原本的门不行。可以在沙盒设置关掉。
 
 [h3]玻璃会裂，快碎时布满裂痕[/h3]
@@ -24,7 +25,7 @@
 窗户、落地窗、玻璃门都有。多人时同一扇窗的血量大家共用，每个人看到的裂痕都一样。
 
 [h3]人在屋里，也知道面前的墙快破了[/h3]
-[img]https://images.steamusercontent.com/ugc/9828692797480606363/8B99909F2974FEA014B9A4C4B94C95CA67D0EAFD/[/img]
+[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
 走进屋里，游戏会把面前的墙压低，破了也看不到。现在墙脚看得出破损，快破的地方还会浮出一个小图标。
 
 [h2]🚀 怎么开始[/h2]
@@ -47,6 +48,8 @@
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996825]完整说明：每一段长什么样、什么时候还能修、设置、已知限制[/url]（繁体中文）
 
 [h2]📦 选装与语言[/h2]
+[b]搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]门窗都能遮[/url]：[/b]门窗遮起来，丧尸就看不到屋里；墙破了洞，再从洞开枪。单人一起测过。
+[img]https://images.steamusercontent.com/ugc/11104320951604924126/290B75DADE2BDD0519A063E375A6EB898148BC62/[/img]
 界面语言：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻译有问题请反馈）
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全系列合集[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者的服务器 MOD 合集[/url]（台湾主机、纯 PVE）

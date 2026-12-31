@@ -12,11 +12,12 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 
 [h2]✨ Highlights[/h2]
 [h3]Walls and doors get holes you can see through[/h3]
-[img]https://images.steamusercontent.com/ugc/11735863878215851675/3A069B9AA0BDB839ABD5DCA2640B6B5ACCA46745/[/img]
+[img]https://images.steamusercontent.com/ugc/15097871401583991143/9DAC8DC9C7F8557F5D83074209A35A9BECC3B6B5/[/img]
 [i]Left: vanilla. Right: with this mod. Same health on both sides, only 20% left.[/i]
 They crack at 80% health and break open at 40%, and you can see the zombies on the other side. The wood, log, metal, brick, stone and plaster walls you build each break in their own way. Fences, single doors, fence gates, double gates and garage doors are covered too.
 
 [h3]Shoot through the holes[/h3]
+[img]https://images.steamusercontent.com/ugc/17826123545380256264/6EE49E8429F37F59B0859AEFC9E315AC63284A79/[/img]
 Bullets pass through holes in the walls and single doors you build. Careful: zombies and other players can see you through them too, but nobody can walk through. Doors that come with the map still stop bullets. You can turn this off in the sandbox settings.
 
 [h3]Glass cracks all over before it shatters[/h3]
@@ -24,7 +25,7 @@ Bullets pass through holes in the walls and single doors you build. Careful: zom
 Windows, big storefront panes and glass doors alike. In multiplayer everyone shares the same health for each window, so you all see the same cracks.
 
 [h3]Know which wall is failing even from indoors[/h3]
-[img]https://images.steamusercontent.com/ugc/9828692797480606363/8B99909F2974FEA014B9A4C4B94C95CA67D0EAFD/[/img]
+[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
 When you step inside, the game lowers the walls in front of you, so you could not see them breaking. Now the part that stays visible shows the damage, and a small icon marks the spots that are about to give way.
 
 [h2]🚀 Getting started[/h2]
@@ -47,6 +48,8 @@ Damage shows on open doors too; painted and wallpapered walls crack as well; pla
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]Full guide: what each stage looks like, when repairs still work, settings, known limits[/url]
 
 [h2]📦 Optional mods and languages[/h2]
+[b]Pairs well with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]Cover Any Door & Window[/url]:[/b] cover the doors and windows so zombies can't see in, then shoot through the holes they knock in your walls. Tested together in single player.
+[img]https://images.steamusercontent.com/ugc/11104320951604924126/290B75DADE2BDD0519A063E375A6EB898148BC62/[/img]
 Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русский, Español, Português, Türkçe, Français, Polski, Deutsch (please report any translation issues)
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]All Minidoracat mods[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]Mod collection of the author's server[/url] (hosted in Taiwan, pure PVE)

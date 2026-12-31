@@ -1,7 +1,8 @@
 gif/wall.gif
+gif/shoot.gif
 gif/window.gif
 gif/inside.gif
+gif/pair.gif
 gif/row.gif
 en/walls.jpg
 en/doors.jpg
-en/options-en.jpg

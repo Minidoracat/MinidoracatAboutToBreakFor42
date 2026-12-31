@@ -12,11 +12,12 @@
 
 [h2]✨ 四個重點[/h2]
 [h3]牆和門會破洞，看得到後面[/h3]
-[img]https://images.steamusercontent.com/ugc/11735863878215851675/3A069B9AA0BDB839ABD5DCA2640B6B5ACCA46745/[/img]
+[img]https://images.steamusercontent.com/ugc/15097871401583991143/9DAC8DC9C7F8557F5D83074209A35A9BECC3B6B5/[/img]
 [i]左邊是原版，右邊是裝了之後。兩邊血量一樣，都只剩兩成。[/i]
 剩八成血量時裂開，剩四成時破洞，還看得到正在打牆的殭屍。你蓋的木、原木、金屬、磚、石、灰泥牆各有自己的破法；柵欄、單扇門、柵門、雙扇大門、車庫門也都有。
 
 [h3]從破洞開槍[/h3]
+[img]https://images.steamusercontent.com/ugc/17826123545380256264/6EE49E8429F37F59B0859AEFC9E315AC63284A79/[/img]
 你蓋的牆和單扇門破洞後，子彈打得過去。小心，殭屍和其他玩家也會從洞看到你，不過誰都走不過去。地圖上原本的門不行。可以在沙盒設定關掉。
 
 [h3]玻璃會裂，快碎時布滿裂痕[/h3]
@@ -24,7 +25,7 @@
 窗戶、落地窗、玻璃門都有。多人時同一扇窗的血量大家共用，每個人看到的裂痕都一樣。
 
 [h3]人在屋裡，也知道面前的牆快破了[/h3]
-[img]https://images.steamusercontent.com/ugc/9828692797480606363/8B99909F2974FEA014B9A4C4B94C95CA67D0EAFD/[/img]
+[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
 走進屋裡，遊戲會把面前的牆壓低，破了也看不到。現在牆腳看得出破損，快破的地方還會浮出一個小圖示。
 
 [h2]🚀 怎麼開始[/h2]
@@ -47,6 +48,8 @@
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996825]完整說明：每一段長什麼樣、什麼時候還能修、設定、已知限制[/url]
 
 [h2]📦 選裝與語言[/h2]
+[b]搭配 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]門窗都能遮[/url]：[/b]門窗遮起來，殭屍就看不到屋裡；牆破了洞，再從洞開槍。單人一起測過。
+[img]https://images.steamusercontent.com/ugc/11104320951604924126/290B75DADE2BDD0519A063E375A6EB898148BC62/[/img]
 介面語言：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻譯有問題請回報）
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全系列收藏[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者的伺服器 MOD 合集[/url]（台灣主機、純 PVE）

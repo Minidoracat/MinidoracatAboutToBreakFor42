@@ -25,7 +25,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [/olist]
 === 🧰 裂開和破洞代表什麼
 {{img:row.gif}}
-[i]由左到右：磚牆、木牆、木門、落地窗、石牆，從完好、裂開到快破。[/i]
+[i]由左到右：木牆、木門、落地窗，從完好、裂開到快破。[/i]
 [table]
 [tr][th]剩下的血量[/th][th]牆、柵欄、門[/th][th]窗戶、玻璃門[/th][/tr]
 [tr][td]80% 以上[/td][td]和原版一樣[/td][td]和原版一樣[/td][/tr]
@@ -43,7 +43,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [/list]
 === 🧰 牆和柵欄
 {{img:walls.jpg}}
-[i]由左到右：木牆、原木牆、金屬牆、磚牆、石牆、灰泥牆，每種各三面：完好、裂開、快破。[/i]
+[i]左邊是木牆，右邊是原木牆，每種各三面：完好、裂開、快破。[/i]
 [list]
 [*] [b]哪些會變[/b]：只有你自己蓋的牆、高低柵欄、鐵柵、鐵絲網。地圖上原本的牆不會。
 [*] [b]每面牆不太一樣[/b]：同一種牆有三種破法。
@@ -54,9 +54,9 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 {{img:door.gif}}
 [i]殭屍打門：先裂開，再破洞，打破後走進來。[/i]
 {{img:doors.jpg}}
-[i]自己蓋的和地圖上的門，每種各三扇：完好、裂開、快破。[/i]
+[i]左半是自己蓋的木門，右半是地圖上的木門，每種各三扇：完好、裂開、快破。[/i]
 {{img:gates.jpg}}
-[i]車庫門三種狀態，和雙扇大門完好、快破的樣子。[/i]
+[i]雙扇大門完好、快破的樣子。[/i]
 [list]
 [*] [b]哪些會變[/b]：自己蓋的和地圖上的單扇門、柵門、雙扇大門、車庫門。
 [*] [b]門打開時[/b]：也看得出破損。
@@ -65,6 +65,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [*] [b]雙扇大門[/b]：兩扇分開看，各看自己傷得最重的一格。
 [/list]
 === 🧰 從破洞開槍
+{{img:shoot.gif}}
+[i]牆破了洞，從洞裡一槍一槍打倒外面的殭屍，牆還站著。[/i]
 [list]
 [*] [b]哪些可以[/b]：你蓋的牆，和你蓋的單扇門，剩 40% 以下破洞之後。
 [*] [b]哪些不行[/b]：地圖上原本的門（關著時子彈一律過不去）、柵門、雙扇大門、車庫門。鐵絲網、鐵柵這類本來就看得透的，照原版。
@@ -147,6 +149,8 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [*] 想留給它畫，就關掉設定裡的「門：顯示破損」。
 [/list]
 [h3]能和遮住門窗的 MOD 一起裝嗎？[/h3]
+{{img:pair.gif}}
+[i]窗戶用「門窗都能遮」遮好，殭屍把牆打出洞，再從洞開槍。[/i]
 [list]
 [*] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]Cover Any Door & Window[/url] 在單人一起裝過，遮布畫在裂痕上面，掀開就看得到。多人還沒一起測過。
 [/list]

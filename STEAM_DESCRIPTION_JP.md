@@ -12,11 +12,12 @@
 
 [h2]✨ 4つのポイント[/h2]
 [h3]壁やドアに、向こうが見える穴が開く[/h3]
-[img]https://images.steamusercontent.com/ugc/11735863878215851675/3A069B9AA0BDB839ABD5DCA2640B6B5ACCA46745/[/img]
+[img]https://images.steamusercontent.com/ugc/15097871401583991143/9DAC8DC9C7F8557F5D83074209A35A9BECC3B6B5/[/img]
 [i]左がバニラ、右がこのMODを入れた状態。どちらも残り耐久は同じ20%です。[/i]
 耐久が80%でひびが入り、40%で穴が開いて、叩いているゾンビまで見えます。自分で建てた木・丸太・金属・レンガ・石・漆喰の壁は、それぞれ壊れ方が違います。柵、片開きドア、柵の扉、両開きの門、ガレージドアも対象です。
 
 [h3]穴から撃てる[/h3]
+[img]https://images.steamusercontent.com/ugc/17826123545380256264/6EE49E8429F37F59B0859AEFC9E315AC63284A79/[/img]
 自分で建てた壁や片開きドアに穴が開くと、弾が通ります。ただし、ゾンビや他のプレイヤーからも穴越しに見えます。通り抜けることは誰にもできません。マップに元からあるドアは弾を通しません。サンドボックス設定でオフにできます。
 
 [h3]ガラスは割れる前にひびだらけになる[/h3]
@@ -24,7 +25,7 @@
 窓も、店先の大きなガラスも、ガラスドアも対象です。マルチプレイでは窓の耐久を全員で共有するので、みんなに同じひびが見えます。
 
 [h3]屋内にいても、手前の壁が危ないと分かる[/h3]
-[img]https://images.steamusercontent.com/ugc/9828692797480606363/8B99909F2974FEA014B9A4C4B94C95CA67D0EAFD/[/img]
+[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
 屋内に入ると手前の壁は低く表示され、壊れかけていても見えませんでした。今は残った足元の部分に壊れ具合が出て、壊れる寸前の場所には小さなアイコンが出ます。
 
 [h2]🚀 はじめ方[/h2]
@@ -47,6 +48,8 @@
 📖 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]詳しい説明：段階ごとの見た目、まだ修理できる目安、設定、既知の制限[/url]（英語）
 
 [h2]📦 任意MODと対応言語[/h2]
+[b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3864401893]Cover Any Door & Window[/url] と一緒に：[/b]ドアや窓を覆えば、ゾンビから屋内が見えません。壁に穴が開いたら、そこから撃てます。シングルで一緒に動作を確認しました。
+[img]https://images.steamusercontent.com/ugc/11104320951604924126/290B75DADE2BDD0519A063E375A6EB898148BC62/[/img]
 対応言語：繁體中文、简体中文、English、日本語、한국어、Русский、Español、Português、Türkçe、Français、Polski、Deutsch（翻訳の問題はお知らせください）
 
 🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809297109]Minidoracat 全シリーズ[/url]｜[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3855020552]作者のサーバーのMODコレクション[/url]（台湾ホスト・PVE 専用）
