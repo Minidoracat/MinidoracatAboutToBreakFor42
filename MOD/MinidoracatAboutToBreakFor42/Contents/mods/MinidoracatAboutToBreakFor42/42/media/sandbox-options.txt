@@ -1,0 +1,9 @@
+VERSION = 1,
+
+option MinidoracatAboutToBreak.ShootThrough
+{
+    type = boolean,
+    default = true,
+    page = MinidoracatAboutToBreak,
+    translation = MinidoracatAboutToBreak_ShootThrough,
+}

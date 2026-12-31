@@ -46,7 +46,8 @@ local function add(o)
     local b = name and Art.base(name, spr)
     if not b then return end
     door = door or o:isDoor()
-    known[o] = { door = door, kind = door and "doors" or "walls", group = b.group }
+    -- rule＝破洞後看得過去、打得過去的那些：牆，和玩家自己蓋的門
+    known[o] = { door = door, kind = door and "doors" or "walls", group = b.group, rule = b.hole or b.door and b.door.tex ~= "fences" and not instanceof(o, "IsoDoor") }
     list[#list + 1] = o
 end
 
@@ -95,10 +96,11 @@ end
 
 local in3D = false -- 現在是 Viewpoint（第一、第三人稱 MOD）的視角：沒有挖空圖的牆，洞改成塗黑（Art.punched）
 local function check(o, k)
-    local st = on[k.kind] and M.stage(condition(o, k)) or 0
+    local st = M.stage(condition(o, k))
+    if not on[k.kind] and not (st == 2 and k.rule and Art.shoot) then st = 0 end -- 關掉外觀的人，打得過去的洞還是要看得到
     if st == 0 and not k.st then return end -- 絕大多數到這裡就結束
     -- 著火時換回原本的牆：燒毀後變成哪張焦圖記在圖塊上，向別的 MOD 的牆借不到，沒有的話牆會直接消失（IsoGridSquare.java:6280）
-    local flat = st == 2 and not k.door and (in3D and not Art.punched(o:getSprite()) or o:getSquare():haveFire())
+    local flat = st == 2 and not k.door and (o:getSquare():haveFire() and "fire" or in3D and not Art.punched(o:getSprite()) and "dark") or false
     -- 還是上次那個樣子就不重算。疊圖也要看：伺服器傳來更新時，引擎會把整串清掉、照伺服器的重掛（GameClient.java:983-1025），張數可能剛好一樣，所以也看我們那張還在不在
     if st == k.st and flat == k.flat and on.feet == k.feet and o:getSprite() == k.spr and o:getAttachedAnimSpriteCount() == k.count and (not k.mark or o:isAttachedAnimSprite(k.mark)) then return end
     Art.wear(o, k, st, flat)
@@ -149,6 +151,28 @@ local function peek(e, cell)
     return seen
 end
 
+-- ---------------------------------------------------------------- 沙盒：洞打不打得過去
+-- 直接問引擎：單人中途用沙盒視窗改設定時，SandboxVars 停在舊值（ISServerSandboxOptionsUI.lua:738-740）
+local function rule()
+    local v = getSandboxOptions():getOptionByName("MinidoracatAboutToBreak.ShootThrough"):getValue()
+    if v == Art.shoot then return end
+    Art.setShoot(v)
+    for _, o in ipairs(list) do known[o].spr = nil end -- 輪到的時候重看一次
+end
+
+-- 棍棒、推、抓：算打到誰之前先把門上的洞收起來，下一個 tick 放回去
+local blunt = false
+local function dull(chr)
+    if not Art.shoot or not instanceof(chr, "IsoPlayer") or not chr:isLocalPlayer() then return end
+    blunt = true
+    Art.doorHoles(false)
+end
+Events.OnWeaponSwingHitPoint.Add(function(chr, weapon)
+    if not weapon:canAttackPierceTransparentWall(chr, weapon) then dull(chr) end
+end)
+LuaEventManager.AddEvent("GrappleGrabCollisionCheck") -- 引擎會發這個事件，但沒有登記名字（SwipeStatePlayer.java:483）
+Events.GrappleGrabCollisionCheck.Add(dull)
+
 local phase = 0
 local function lookThrough()
     phase = (phase + 1) % 8 -- 後面有殭屍的破牆每 tick 看；沒有的分 8 次輪流（60 fps 時殭屍靠上來最多晚 0.13 秒）
@@ -172,6 +196,11 @@ end
 -- ---------------------------------------------------------------- 每 tick
 function M.updateWalls()
     if not M.running then return end
+    if blunt then
+        blunt = false
+        Art.doorHoles(Art.shoot)
+    end
+    rule()
     lookAround()
     in3D = Viewpoint ~= nil and Viewpoint.Loot ~= nil and Viewpoint.Loot.viewOn()
     for _, e in ipairs(players) do patrol(e) end
@@ -214,6 +243,7 @@ function M.optionsChanged()
         theirs = V.enabled == true
         V.setEnabled(false)
     end
+    rule()
     for _, o in ipairs(list) do
         if o:getObjectIndex() >= 0 then check(o, known[o]) end
     end

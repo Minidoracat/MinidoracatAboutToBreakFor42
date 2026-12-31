@@ -1,0 +1,5 @@
+{
+  "Sandbox_MinidoracatAboutToBreak": "About To Break",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Shoot through holes",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "When a wall or door you built has a hole, you can see and shoot through it.\nZombies and other players can see you too, and other players can shoot back. Nobody can walk through.\nDoors that were already on the map still stop bullets."
+}

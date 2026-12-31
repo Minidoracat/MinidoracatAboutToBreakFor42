@@ -1,0 +1,5 @@
+{
+  "Sandbox_MinidoracatAboutToBreak": "壊れる寸前",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough": "穴から撃つ",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "自分で建てた壁やドアに穴が開くと、\n向こうが見えて、銃で撃ち抜けます。\nゾンビや他のプレイヤーからも見え、\n他のプレイヤーには撃たれます。\n通り抜けることは誰にもできません。\nマップに元からあるドアは弾を通しません。"
+}

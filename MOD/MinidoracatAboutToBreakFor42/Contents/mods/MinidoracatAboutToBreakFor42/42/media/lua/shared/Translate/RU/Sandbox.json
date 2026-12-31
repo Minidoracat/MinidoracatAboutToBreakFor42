@@ -1,0 +1,5 @@
+{
+  "Sandbox_MinidoracatAboutToBreak": "Вот-вот сломается",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough": "Стрельба через дыры",
+  "Sandbox_MinidoracatAboutToBreak_ShootThrough_tooltip": "Когда в построенной вами стене или двери появляется дыра, через неё можно смотреть и стрелять.\nЗомби и другие игроки тоже видят вас, а игроки могут стрелять в ответ. Пройти не может никто.\nДвери, которые уже были на карте, пули не пропускают."
+}

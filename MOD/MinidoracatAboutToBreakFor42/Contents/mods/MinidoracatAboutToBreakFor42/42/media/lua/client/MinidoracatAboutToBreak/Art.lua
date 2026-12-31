@@ -115,7 +115,18 @@ function Art.overlays(o, a, b, north)
     return mark
 end
 
+-- 引擎把「看不看得過去」記在格子上，換了圖塊要叫它重算；視野也有快取，同一輪改完再清一次就好（引擎開關門時做同一件事）
+local stale = false
+local function recalc(o)
+    o:getSquare():RecalcAllWithNeighbours(true)
+    stale = true
+end
+
 function Art.tick()
+    if stale then
+        stale = false
+        invalidateLighting()
+    end
     for i = #loading, 1, -1 do
         local e = loading[i]
         local gone = e.o:getObjectIndex() < 0
@@ -146,6 +157,37 @@ local function borrow(slot, name)
     ids:AddSprite(slot, s:getID())
     IsoSprite.setSpriteID(ids, orig:getID(), s)
     return s
+end
+
+-- ---------------------------------------------------------------- 洞看得過去、開槍打得過去（沙盒選項）
+-- 只在有洞的借用圖塊上加旗標：引擎就當它和鐵絲網一樣看得透。碰撞不動，人和殭屍照樣過不去。這是規則不是外觀，每台電腦要一樣：不看個人選項和視角
+Art.shoot = false
+local passes = {} -- 借來的圖塊 -> 替它加的旗標
+local function switch(s, v)
+    local pr = s:getProperties()
+    for _, f in ipairs(passes[s]) do
+        if f == "doorTrans" then
+            if v then pr:set(f, "") else pr:unset(f) end
+        elseif v then pr:set(f) else pr:unset(f) end
+    end
+end
+local function through(s, ...)
+    local pr, add = s:getProperties(), {}
+    for i, f in ipairs({ ... }) do
+        if not pr:has(f) then add[#add + 1] = f elseif i == 1 then return end -- 本來就看得透的（鐵絲網、有玻璃的門）照原版
+    end
+    passes[s] = add
+    if Art.shoot then switch(s, true) end
+end
+function Art.setShoot(v)
+    Art.shoot = v
+    for s in pairs(passes) do switch(s, v) end
+end
+-- 自己蓋的門沒有「只有槍、矛、刀過得去」這種旗標，棍棒、推、抓也會隔著門打到。揮下去的那一刻先當它沒有洞（v＝false），之後再放回來
+function Art.doorHoles(v)
+    for s, add in pairs(passes) do
+        if add[1] == "doorTrans" then switch(s, v) end
+    end
 end
 
 -- 原版把柵欄、鐵絲網、金屬牆標成半透明（tileGeometry.txt 的 Translucent）：引擎留到最後才畫，而且不占深度。
@@ -199,6 +241,8 @@ local function holed(name, key, v, north)
             s:LoadSingleTexture(name .. "_p" .. v)
             s:setSnowSprite(nil) -- Viewpoint 雪天會改用積雪的圖，那張沒有洞
         end
+        -- exterior：看得透的牆引擎不會跟著切低，屋裡的破牆會一片片立著擋住人；圖塊有這個旗標就照切（IsoGridSquare.java:2359）。格子算不算室外另外算，不受影響
+        through(s, north and IsoFlagType.transparentN or IsoFlagType.transparentW, IsoFlagType.SpearOnlyAttackThrough, IsoFlagType.exterior)
         holes[id] = s
     end
     return holes[id]
@@ -215,10 +259,12 @@ local function flattened(name)
     return flats[name]
 end
 
--- 3D 門：模型、位置、開關動畫全照原版，只換貼圖。每種門的格子由產生器固定配好（common/media/spriteModels.txt 先登記假模型，這裡換掉內容）
+-- 3D 門：模型、位置、開關動畫全照原版，只換貼圖。每種門的格子由產生器固定配好（common/media/spriteModels.txt 先登記假模型，這裡換掉內容）：
+-- 裂開、破洞、玩家自己蓋的門破洞。同一種圖塊地圖上的門也在用，而關著的地圖門引擎一律不讓子彈過（CombatManager.java:2092），只看得過去會變成殭屍看得到人、人打不到牠，所以分開
 local doors = {}
 local function modelled(o, name, d, st)
     local n = d.slot + st - 1
+    if st == 2 and not instanceof(o, "IsoDoor") then n = n + 1 end
     if doors[n] == nil then
         doors[n] = false
         local slot = "abouttobreak_door_0" .. math.floor(n / 512) + 1 .. "_" .. n % 512
@@ -234,6 +280,7 @@ local function modelled(o, name, d, st)
             m:setTextureName(tex)
             m:setRuntimeString(base:getRuntimeString()) -- set() 不複製這個
             doors[n] = borrow(slot, name)
+            if n == d.slot + 2 and d.tex ~= "fences" then through(doors[n], "doorTrans") end
         end
     end
     return doors[n]
@@ -245,7 +292,8 @@ local function variant(x, y)
     return math.abs(x * 5 + y * 7 + math.floor(x / 3) + math.floor(y / 3) * 2) % 3 + 1
 end
 
--- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑、不挖。k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝真的有洞、看得穿
+-- 讓牆或門看起來像第 st 段（0＝完好）。flat＝洞只塗黑：fire 連圖塊也不借，dark 照借（規則不變，只是畫不出洞）。
+-- k.mine＝它現在用著的借來的圖塊、k.mark＝掛上去的破損圖、k.hole＝真的有洞、看得穿、k.pass＝引擎當它看得透
 function Art.wear(o, k, st, flat)
     local spr, north = o:getSprite(), o:getNorth()
     local name = spr and spr:getName()
@@ -259,16 +307,18 @@ function Art.wear(o, k, st, flat)
         if b.flat then
             mine = flattened(name)
             if not mine then key = nil end
-        elseif st == 2 and b.hole and not flat then
+        elseif st == 2 and b.hole and flat ~= "fire" then
             local v = variant(o:getX(), o:getY())
             mine = holed(name, b.key, v, north)
-            if mine then key, hole = b.key .. "_h" .. v, true end
+            if mine and not flat then key, hole = b.key .. "_h" .. v, true end
         end
         if M.on.feet and Index.feet[b.key] and not b.group then foot = b.key .. "_f" .. st end
     end
     local want = mine or spr
     if not mine and spr and spr == k.mine then want = getSprite(name) end -- 不是我們那塊：開關門、上漆時引擎已經換掉了，不要換回舊的
     if want ~= spr then o:setSprite(want) end
-    k.mine, k.hole = mine or nil, hole
+    local pass = Art.shoot and mine and passes[mine] ~= nil or false
+    if pass ~= (k.pass or false) or pass and want ~= spr then recalc(o) end -- 開關門、上漆時引擎自己照原本的圖塊算過一次，換回來要再算
+    k.mine, k.hole, k.pass = mine or nil, hole, pass
     k.mark = Art.overlays(o, key, foot, north)
 end

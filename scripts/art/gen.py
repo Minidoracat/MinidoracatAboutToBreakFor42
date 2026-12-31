@@ -263,7 +263,7 @@ def write_tiles(T, D):
     cut = lambda v: {c: '' for c, flag in (('cutN', 'DoorWallN'), ('cutW', 'DoorWallW')) if flag in v}
     clear = translucent(); tiles = lambda t: [d for d, _ in t]
     own = [({'cut' + face: '', **{k: v for k, v in T[n].items() if k in ('BurntTile', 'fireRequirement')}}, n in clear) for n, face in WALLS for _ in range(3)]
-    slots = [(cut(T.get(n, {})), n in clear) for n in D for _ in (1, 2)]
+    slots = [(cut(T.get(n, {})), n in clear) for n in D for _ in range(3)]
     sheets = [(f'abouttobreak_{f}_01', [{'cut' + f[0].upper(): ''}] * HOLE_SLOTS) for f in ('n', 'w', 'nt', 'wt')] + [('abouttobreak_flat_01', [{}] * FLAT_SLOTS), ('abouttobreak_wall_01', tiles(own))]
     doorsheets = [(f'abouttobreak_door_{o // 512 + 1:02d}', slots[o:o + 512]) for o in range(0, len(slots), 512)]
     open(MEDIA + 'AboutToBreak.tiles', 'wb').write(pzpack.write_tiles(sheets + [(n, tiles(t)) for n, t in doorsheets]))
@@ -315,10 +315,10 @@ def main():
     icon(); write_tiles(T, D)
     rows = lambda items: ''.join(f'        ["{k}"] = {v},\n' for k, v in items)
     with open(MEDIA + 'lua/client/MinidoracatAboutToBreak/Index.lua', 'w', newline='\n') as f:
-        f.write('-- scripts/art/gen.py 產生，不要手改\n-- walls：有專用破損圖的圖塊（數字＝固定配給三款洞的三格空圖塊從哪格開始）；doors：3D 門圖塊 -> 破損貼圖與固定配給它的空圖塊（裂開用 slot，破洞用 slot + 1）\n'
+        f.write('-- scripts/art/gen.py 產生，不要手改\n-- walls：有專用破損圖的圖塊（數字＝固定配給三款洞的三格空圖塊從哪格開始）；doors：3D 門圖塊 -> 破損貼圖與固定配給它的空圖塊（裂開用 slot，破洞用 slot + 1，玩家自己蓋的門破洞用 slot + 2）\n'
                 '-- glass：有裂痕圖的窗；holes：挖空的破損圖 -> 深度圖表的哪一格；feet：有牆腳圖的\nrequire "MinidoracatAboutToBreak/Core"\n\nMinidoracatAboutToBreak.Index = {\n'
                 f'    holeSlots = {HOLE_SLOTS},\n    flatSlots = {FLAT_SLOTS},\n'
-                '    walls = {\n' + rows(sorted([(n, 3 * i) for i, (n, _) in enumerate(WALLS)] + [(n, 'true') for n in walls])) + '    },\n    doors = {\n' + rows((n, f'{{ tex = "{x}", slot = {2 * i} }}') for i, (n, x) in enumerate(D.items()))
+                '    walls = {\n' + rows(sorted([(n, 3 * i) for i, (n, _) in enumerate(WALLS)] + [(n, 'true') for n in walls])) + '    },\n    doors = {\n' + rows((n, f'{{ tex = "{x}", slot = {3 * i} }}') for i, (n, x) in enumerate(D.items()))
                 + '    },\n    glass = {\n' + rows((n, 'true') for n in sorted(glassy)) + '    },\n    holes = {\n' + rows((n, f'"{i // SHEET + 1:02d}_{i % SHEET}"') for i, (n, _) in enumerate(HOLES))
                 + '    },\n    feet = {\n' + rows((n, 'true') for n in FEET) + '    },\n}\n')
     print('牆與平面門', len(WALLS) + len(walls), '3D 門圖塊', len(D), '門貼圖', len(set(D.values())), '窗', len(glassy), '洞', len(HOLES), '牆腳', len(FEET), '檔案', len(os.listdir(OUT)), '沒有圖', bad)
