@@ -6,7 +6,7 @@
 [b]English version:[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3866996834]Minidoracat About To Break Mod Guide[/url]
 
 MOD 本體（Steam Workshop）：
-https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
+https://steamcommunity.com/sharedfiles/filedetails/?id=3867014129
 [list]
 [*] [b]需要[/b]：目前的 Build 42 穩定版。不需要其他 MOD。
 [*] [b]多人遊戲[/b]：伺服器的 MOD 清單要加上本 MOD。

@@ -49,5 +49,5 @@ Languages: 繁體中文, 简体中文, English, 日本語, 한국어, Русск
 💬 [url=https://github.com/Minidoracat/MinidoracatAboutToBreakFor42/issues]Report a problem (GitHub)[/url] | [url=https://discord.gg/Gur2V67]Discord[/url]
 ☕ If it helps, please leave a 👍 on this page. The mod is always free; you can also [url=https://ko-fi.com/minidoracat]buy me a coffee[/url].
 
-Workshop ID: XXXX
+Workshop ID: 3867014129
 Mod ID: MinidoracatAboutToBreakFor42

@@ -1,4 +1,5 @@
 version=1
+id=3867014129
 title=[B42] About To Break by Minidoracat
 description=[b]Doors, windows and walls crack, then break open as zombies pound on them, so you can see at a glance what is about to give way.[/b]
 description=Walls and doors are exactly as tough as in vanilla, and zombies can't get in until they actually fall. Once a wall or door you built has a hole, you can shoot the zombies outside through it.
@@ -51,7 +52,7 @@ description=🔗 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=380
 description=💬 [url=https://github.com/Minidoracat/MinidoracatAboutToBreakFor42/issues]Report a problem (GitHub)[/url] | [url=https://discord.gg/Gur2V67]Discord[/url]
 description=☕ If it helps, please leave a 👍 on this page. The mod is always free; you can also [url=https://ko-fi.com/minidoracat]buy me a coffee[/url].
 description=
-description=Workshop ID: XXXX
+description=Workshop ID: 3867014129
 description=Mod ID: MinidoracatAboutToBreakFor42
-tags=Build 42;Building;Realistic;Multiplayer
+tags=Build 42;Building;Multiplayer;Realistic
 visibility=public
