@@ -1,6 +1,6 @@
 <!-- Steam 指南稿源（英文）：MOD 的完整說明以本指南為準，簡介只放摘要。格式、版面與同步方式見 pz-family-docs/release.md「完整說明：Steam 指南」 -->
 <!-- 標題：📖 Minidoracat About To Break Mod Guide: Reading the Damage -->
-<!-- 摘要：Illustrated guide to the About To Break mod: how much health is left when walls, doors and windows crack or break open, when repairs still work, what you see from indoors, shared window health in multiplayer, settings and known limits. -->
+<!-- 摘要：Illustrated guide to the About To Break mod: how much health is left when walls, doors and windows crack or break open, when repairs still work, how to shoot through the holes, what you see from indoors, shared window health in multiplayer, settings and known limits. -->
 === 🚀 Quick Start
 [b]繁體中文版：[/b][url=XXXX]Minidoracat About To Break 完整說明[/url]
 
@@ -9,7 +9,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]Requires[/b]: the current stable Build 42. No other mods.
 [*] [b]Multiplayer[/b]: the server has to have this mod in its mod list.
-[*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla; you just see it coming. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and glass doors".
+[*] [b]Toughness[/b]: walls and doors have the same health and take the same number of hits as in vanilla. They still hold with holes in them. Windows in multiplayer are the one exception, see "Windows and glass doors".
 [*] [b]Saves[/b]: nothing is written to your save. Add or remove it at any time; without it, every wall, door and window is vanilla again.
 [/list]
 {{img:wall.gif}}
@@ -17,7 +17,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [olist]
 [*] [b]Just enable it[/b]: damaged walls, doors and windows change on their own, no keys to press.
 [*] [b]Cracks[/b]: less than 80% health left. Time to repair.
-[*] [b]Holes[/b]: less than 40% left. It could give way at any moment.
+[*] [b]Holes[/b]: less than 40% left. It could give way at any moment. With the walls and doors you build, you can now shoot through, see "Shooting Through Holes".
 [/olist]
 === 🧰 What Cracks and Holes Mean
 {{img:row.gif}}
@@ -44,7 +44,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]What changes[/b]: the walls you build, tall and low fences, metal bars and wire mesh.
 [*] [b]Not all the same[/b]: each kind of wall has three different sets of holes.
 [*] [b]Painted or wallpapered walls[/b]: crack too.
-[*] [b]Holes are only for looking[/b]: until the whole wall falls, neither you nor the zombies can get through.
+[*] [b]Walls with holes still hold[/b]: until the whole wall falls, neither you nor the zombies can get through. Bullets and eyes can, see "Shooting Through Holes".
 [/list]
 === 🧰 Doors
 {{img:door.gif}}
@@ -59,6 +59,17 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [*] [b]Holes in doors[/b]: on most single doors you can really see through them, zombies included. A closed sheet on the door still hides them, as in the base game. On log doors, fence gates, double gates and garage doors the holes are painted black.
 [*] [b]Garage doors[/b]: the most damaged section decides how the whole door looks.
 [*] [b]Double gates[/b]: each half goes by its own most damaged section.
+[/list]
+=== 🧰 Shooting Through Holes
+[list]
+[*] [b]Where it works[/b]: the walls and single doors you build, once they have holes at 40% health or less.
+[*] [b]Where it does not[/b]: doors that come with the map (closed, they stop every bullet), fence gates, double gates and garage doors. Wire mesh, metal bars and anything else you could already see through works as in vanilla.
+[*] [b]Line it up[/b]: stand in front of the section with the hole and shoot towards it. Too steep an angle does not work, and neither do intact walls next to it.
+[*] [b]Weapons[/b]: guns work. Knives and spears follow the vanilla rules for wire mesh. Bats, shoving and grabbing never reach a zombie behind the wall.
+[*] [b]They see you too[/b]: zombies notice you when you stand behind a hole. All they can do is keep pounding: they do not climb in and cannot bite you through it.
+[*] [b]Multiplayer[/b]: other players can see you and shoot you through the hole as well.
+[*] [b]While it burns[/b]: the hole turns black and stops bullets until the fire is out.
+[*] [b]Turning it off[/b]: when you start a new world, untick "Shoot through holes" under "About To Break" in the sandbox settings. In multiplayer the server decides, and an admin can change it in game. The holes stay, but bullets and the zombies' eyes no longer get through.
 [/list]
 === 🧰 Windows and Glass Doors
 {{img:window.gif}}
@@ -83,6 +94,7 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] [b]Where[/b]: ESC → OPTIONS → MODS → "About To Break".
 [*] [b]When it takes effect[/b]: as soon as you press APPLY, no restart needed. Only your own screen changes.
+[*] [b]Shoot through holes[/b]: this is a sandbox setting and not in this list, see "Shooting Through Holes". While it is on, holes you can shoot through still show even if you turn off walls or doors here.
 [/list]
 {{img:options-en.jpg}}
 [table]
@@ -102,14 +114,14 @@ https://steamcommunity.com/sharedfiles/filedetails/?id=XXXX
 [list]
 [*] Doors, windows, fences and walls all show damage. You can see through the holes in walls you build, from the front and from the back.
 [*] The back of a wall (the south and east walls as seen from inside a house) shows holes but no cracks.
-[*] Holes in painted, wallpapered or modded walls are black, and their back shows nothing. They are back to normal once you leave the 3D view.
+[*] Holes in painted, wallpapered or modded walls are black, and their back shows nothing; bullets still pass. They are back to normal once you leave the 3D view.
 [*] The icons do not appear. Tested in single player only.
 [/list]
 [/list]
 === ❓ FAQ
 [h3]Do walls break more easily?[/h3]
 [list]
-[*] No. Nothing about the strength of walls, doors or zombies is changed, only the looks.
+[*] No. Nothing about the strength of walls, doors or zombies is changed, and a wall with holes is just as tough.
 [*] Windows in multiplayer are the one exception, see "Windows and Glass Doors".
 [/list]
 [h3]It was hit. Why does it look the same?[/h3]

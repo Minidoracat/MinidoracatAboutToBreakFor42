@@ -1,5 +1,5 @@
 [b]Doors, windows and walls crack, then break open as zombies pound on them, so you can see at a glance what is about to give way.[/b]
-Only the looks change: walls and doors are exactly as tough as in vanilla, and zombies can't get in until they actually fall.
+Walls and doors are exactly as tough as in vanilla, and zombies can't get in until they actually fall. Once a wall or door you built has a hole, you can shoot the zombies outside through it.
 
 {{img:wall.gif}}
 [i]Zombies pounding on a wall: it cracks, then holes open and you can see them outside, and finally it falls.[/i]
@@ -11,6 +11,9 @@ Required: no other mods | Single player and multiplayer | Can be added or remove
 {{img:compare.jpg}}
 [i]Left: vanilla. Right: with this mod. Same health on both sides, only 20% left.[/i]
 They crack at 80% health and break open at 40%, and you can see the zombies on the other side. The wood, log, metal, brick, stone and plaster walls you build each break in their own way. Fences, single doors, fence gates, double gates and garage doors are covered too.
+
+[h3]Shoot through the holes[/h3]
+Bullets pass through holes in the walls and single doors you build. Careful: zombies and other players can see you through them too, but nobody can walk through. Doors that come with the map still stop bullets. You can turn this off in the sandbox settings.
 
 [h3]Glass cracks all over before it shatters[/h3]
 {{img:window.gif}}
@@ -29,7 +32,7 @@ When you step inside, the game lowers the walls in front of you, so you could no
 
 [h2]❓ Common questions[/h2]
 [b]Does the server need it too?[/b] Yes, the server has to have it in its mod list.
-[b]Does anything break more easily?[/b] No. Health and zombie damage are untouched; you just see it coming. Windows in multiplayer are the one exception: in vanilla every player's computer keeps its own count, and a window is back at full health for anyone who leaves and returns. Now everyone shares one count and the damage stays, so a window that has already been hit may break sooner than in vanilla.
+[b]Does anything break more easily?[/b] No. Health and zombie damage are untouched, and a wall with holes is just as tough. Windows in multiplayer are the one exception: in vanilla every player's computer keeps its own count, and a window is back at full health for anyone who leaves and returns. Now everyone shares one count and the damage stays, so a window that has already been hit may break sooner than in vanilla.
 [b]Why do some walls never change?[/b] Walls that come with the map and cannot be broken by zombies have no health to show. Sandbags, barbed wire, pillars, door frames and window frames are not covered either.
 [b]What about barricaded doors and windows?[/b] Zombies hit the planks first, then the door or window behind them. The planks themselves do not show damage.
 [b]Does it work with Visible Door Damage?[/b] Yes. This mod then draws the doors that come with the map. To leave them to the other mod, turn off "Doors: show damage".
