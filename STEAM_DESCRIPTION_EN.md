@@ -25,7 +25,7 @@ Bullets pass through holes in the walls and single doors you build. Careful: zom
 Windows, big storefront panes and glass doors alike. In multiplayer everyone shares the same health for each window, so you all see the same cracks.
 
 [h3]Know which wall is failing even from indoors[/h3]
-[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
+[img]https://images.steamusercontent.com/ugc/15262678364640784633/6D8E02DBD0F97029C075CCBC7C57AFE4CD161778/[/img]
 When you step inside, the game lowers the walls in front of you, so you could not see them breaking. Now the part that stays visible shows the damage, and a small icon marks the spots that are about to give way.
 
 [h2]🚀 Getting started[/h2]

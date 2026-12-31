@@ -25,7 +25,7 @@
 窗戶、落地窗、玻璃門都有。多人時同一扇窗的血量大家共用，每個人看到的裂痕都一樣。
 
 [h3]人在屋裡，也知道面前的牆快破了[/h3]
-[img]https://images.steamusercontent.com/ugc/10775048769110789974/044CC61A302AB568D2A4415FF98303195E88A10D/[/img]
+[img]https://images.steamusercontent.com/ugc/15262678364640784633/6D8E02DBD0F97029C075CCBC7C57AFE4CD161778/[/img]
 走進屋裡，遊戲會把面前的牆壓低，破了也看不到。現在牆腳看得出破損，快破的地方還會浮出一個小圖示。
 
 [h2]🚀 怎麼開始[/h2]
